@@ -1,0 +1,56 @@
+/*
+ * FOUNDATIONS — design tokens (layer 1).
+ * Atomic visual decisions only. No logic, no imports from other layers.
+ * Any change here must be reflected in src/design-system/tabs/FoundationsTab.vue
+ * (and src/design-system/mocks/foundations.ts).
+ */
+:root {
+  /* Palette (raw) */
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #f7f7f8;
+  --color-neutral-100: #ececef;
+  --color-neutral-300: #c4c4cc;
+  --color-neutral-500: #7a7a85;
+  --color-neutral-700: #3f3f46;
+  --color-neutral-900: #18181b;
+  --color-brand-500: #4f46e5;
+  --color-brand-600: #4338ca;
+  --color-success-500: #16a34a;
+  --color-warning-500: #d97706;
+  --color-danger-500: #dc2626;
+
+  /* Spacing (4px scale) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.16);
+
+  /* Z-index */
+  --z-base: 0;
+  --z-sticky: 100;
+  --z-overlay: 1000;
+  --z-modal: 1100;
+
+  /* Breakpoints (reference values; CSS vars can't be used in media queries) */
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}

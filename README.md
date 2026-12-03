@@ -1,0 +1,117 @@
+# almost-a-cms
+
+A design system maintained by agents.
+
+almost-a-cms is a Vue 3 + Vite + TypeScript codebase where UI code is split into **five layers**
+with dependencies that point one way only. A dev-only **`/design-system` board** renders every
+layer from the real code, with static mocks, so humans and agents can see the whole system at a
+glance without keeping Figma files in sync by hand. The layer rules are written down for agents
+(`CLAUDE.md`, `AGENTS.md`, `.cursor/rules/`) and checked automatically by dependency-cruiser.
+
+This is the first step of the project; the plan is to share it later as an open-source stack.
+
+## The five layers
+
+| # | Layer | Folder | What lives there |
+| - | ----- | ------ | ---------------- |
+| 1 | **Foundations** | `src/foundations/` | Design tokens as CSS custom properties: color palette, semantic colors, typography, spacing, radii, shadows, z-index, breakpoints, light/dark themes. No logic. |
+| 2 | **Components** | `src/components/` | Atomic, presentational UI: `BaseButton`, `BaseBadge`, `BaseInput`. |
+| 3 | **Patterns** | `src/patterns/` | Composed UX blocks: `SearchBar`, `EmptyState`. |
+| 4 | **Layouts** | `src/layouts/` | Page skeletons built only with `<slot>`: `AppShellLayout`, `AuthLayout`. |
+| 5 | **Views** | `src/views/` | Routed screens that wire real data: `DashboardView`, `SettingsView`. |
+
+Supporting folders: `src/composables/` (`useTheme`), `src/stores/` (a tiny Pinia store),
+`src/services/` (a stub API client, no network), and `src/design-system/` (the dev-only board).
+
+```text
+src/
+├── main.ts                 # imports foundation CSS, installs Pinia + router
+├── App.vue
+├── router.ts               # buildRoutes(isDev) + createAppRouter()
+├── router.test.ts          # board present in dev routes, absent in prod routes
+├── foundations/            # tokens.css, typography.css, themes.css
+├── components/             # BaseButton.vue, BaseBadge.vue, BaseInput.vue
+├── patterns/               # SearchBar.vue, EmptyState.vue
+├── layouts/                # AppShellLayout.vue, AuthLayout.vue
+├── views/                  # DashboardView.vue, SettingsView.vue
+├── design-system/          # DEV ONLY
+│   ├── DesignSystemView.vue
+│   ├── mocks/
+│   └── tabs/               # Foundations, Components, Patterns, Layouts, Views
+├── composables/            # useTheme.ts
+├── stores/                 # settings.ts (used only by views)
+└── services/               # itemsApi.ts (used only by views)
+```
+
+## Architectural rules
+
+```text
+views  ──▶  layouts  ──▶  patterns  ──▶  components  ──▶  foundations
+```
+
+1. **One direction only.** Each layer imports only from the layers below it. A component never imports a pattern, a layout or a view.
+2. **Pure UI layers.** `components/`, `patterns/` and `layouts/` receive data through `props`, talk upward through `emit`, and expose `<slot>`s. They never import stores or services, not even through a composable.
+3. **Views wire data.** Only `views/` import `stores/` and `services/`.
+4. **Keep the board in sync.** Any new or changed token, component, pattern or layout must show up in the matching tab under `src/design-system/tabs/`, with all main variants and states, using mocks from `src/design-system/mocks/`.
+5. **The board is dev-only.** No production code imports `src/design-system/`, except the dev-only lazy route in `src/router.ts`.
+
+The full rules for agents are in [`CLAUDE.md`](./CLAUDE.md), which is the single source of truth.
+[`AGENTS.md`](./AGENTS.md) and [`.cursor/rules/design-system.mdc`](./.cursor/rules/design-system.mdc)
+restate the same rules for other tools.
+
+## The `/design-system` board
+
+Run `npm run dev` and open <http://localhost:5173/design-system>. It has five tabs:
+
+- **Foundations:** color palette, semantic colors, typography scale, spacing, radii, shadows, light/dark themes.
+- **Components:** every base component with its variants and states (default, disabled, error, ...).
+- **Patterns:** composed patterns with mock data, working interactions and an event log.
+- **Layouts:** skeletons with visible slot placeholders in resizable frames, to check responsive behavior.
+- **Views:** links to each view plus a live preview against the stub API.
+
+**The board is not in production builds.** `src/router.ts` registers the route only when
+`import.meta.env.DEV` is true, through a lazy `import()`. Vite replaces that flag with `false` in
+production, so the whole branch (and the board chunk) is removed. `src/router.test.ts` checks
+the route table, and the verification steps below check the built `dist/`.
+
+## Scripts
+
+| Script | What it does |
+| ------ | ------------ |
+| `npm run dev` | Vite dev server (includes `/design-system`). |
+| `npm run build` | Type-checks with `vue-tsc`, then runs the Vite production build (no board). |
+| `npm run preview` | Serves the production build locally. |
+| `npm run lint` | ESLint (Vue + TypeScript) **and** the dependency-cruiser boundary check. |
+| `npm run lint:eslint` | ESLint only. |
+| `npm run lint:boundaries` | dependency-cruiser only (`.dependency-cruiser.cjs`). |
+| `npm run typecheck` | `vue-tsc --build` (no emit). |
+| `npm run test` | Vitest (`buildRoutes(false)` has no `/design-system`; `buildRoutes(true)` does). |
+| `npm run check` | `lint` + `typecheck` + `test`. Fails on any boundary violation. |
+
+Requires Node `>= 20.19`.
+
+## Why dependency-cruiser for boundaries
+
+Forbidden imports are checked with [dependency-cruiser](https://github.com/sverweij/dependency-cruiser)
+rather than `eslint-plugin-boundaries`:
+
+- **Made for module graphs.** It checks architecture rules against the dependency graph and prints a clear report: rule name, offending edge, and an explanation of the fix. That suits agents better than ESLint element configs.
+- **Vue SFCs, TypeScript and path aliases out of the box.** It parses `.vue` files, follows `import type` edges, and resolves the `@/` alias from `tsconfig.app.json`. It can also forbid *transitive* reachability (a component that reaches a store through a composable).
+- **ESLint stays about code quality.** Architecture lives in one declarative file, `.dependency-cruiser.cjs`.
+
+Enforced rules (see `.dependency-cruiser.cjs`):
+
+- `views → layouts → patterns → components → foundations`, one direction only;
+- `components/`, `patterns/` and `layouts/` must not import `stores/` or `services/`, directly or transitively;
+- `stores/` and `services/` may be imported only by `views/`;
+- `foundations/` must not import any other `src/` module;
+- `composables/`, `stores/` and `services/` must not import UI layers;
+- `src/design-system/` must not be imported by production code, except by `src/router.ts`; the board itself must not import stores or services;
+- no circular dependencies, no unresolvable imports.
+
+## Repository layout note
+
+The original architecture spec places the app under `frontend/src/`. Here the Vue app sits at
+the **repo root** (`src/`, `index.html`, `vite.config.ts`, ...) because this repository *is* the
+design-system package. If a backend is added later, the app can move into a `frontend/` folder
+without changing the layer structure.

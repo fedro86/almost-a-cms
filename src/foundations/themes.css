@@ -1,0 +1,49 @@
+/*
+ * FOUNDATIONS — themes (layer 1).
+ * Semantic tokens mapped onto raw palette tokens, per theme.
+ * Components must consume semantic tokens (--color-bg, --color-text, ...), never raw palette values.
+ * Any change here must be reflected in src/design-system/tabs/FoundationsTab.vue.
+ */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: var(--color-neutral-0);
+  --color-surface: var(--color-neutral-50);
+  --color-border: var(--color-neutral-100);
+  --color-text: var(--color-neutral-900);
+  --color-text-muted: var(--color-neutral-500);
+  --color-primary: var(--color-brand-500);
+  --color-primary-hover: var(--color-brand-600);
+  --color-on-primary: var(--color-neutral-0);
+  --color-success: var(--color-success-500);
+  --color-warning: var(--color-warning-500);
+  --color-danger: var(--color-danger-500);
+  --color-focus-ring: var(--color-brand-500);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: var(--color-neutral-900);
+  --color-surface: var(--color-neutral-700);
+  --color-border: var(--color-neutral-500);
+  --color-text: var(--color-neutral-50);
+  --color-text-muted: var(--color-neutral-300);
+  --color-primary: #818cf8;
+  --color-primary-hover: #a5b4fc;
+  --color-on-primary: var(--color-neutral-900);
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-focus-ring: #a5b4fc;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}

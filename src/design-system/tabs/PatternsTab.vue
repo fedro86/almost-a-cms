@@ -1,0 +1,84 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import SearchBar from '@/patterns/SearchBar.vue'
+import EmptyState from '@/patterns/EmptyState.vue'
+import { mockSearchCorpus } from '../mocks/patterns'
+
+const query = ref('')
+const submitted = ref('')
+const log = ref<string[]>([])
+
+const results = computed(() =>
+  mockSearchCorpus.filter((entry) => entry.toLowerCase().includes(submitted.value.toLowerCase())),
+)
+
+function onSearch(q: string) {
+  submitted.value = q
+  log.value.unshift(`search("${q}")`)
+}
+function onClear() {
+  submitted.value = ''
+  log.value.unshift('clear()')
+}
+function onAction() {
+  log.value.unshift('action()')
+  query.value = ''
+  submitted.value = ''
+}
+</script>
+
+<template>
+  <div>
+    <section class="ds-section">
+      <h2>SearchBar</h2>
+      <p class="ds-muted">BaseInput + BaseButton. Emits <code>search</code> and <code>clear</code>.</p>
+      <div class="ds-card">
+        <SearchBar v-model="query" placeholder="Try “pricing” or “zzz”" @search="onSearch" @clear="onClear" />
+        <ul v-if="results.length" class="results">
+          <li v-for="r in results" :key="r">{{ r }}</li>
+        </ul>
+        <EmptyState
+          v-else
+          title="No matches"
+          :description="`Nothing matches “${submitted}”.`"
+          action-label="Reset"
+          @action="onAction"
+        />
+      </div>
+      <h3>Disabled</h3>
+      <div class="ds-card">
+        <SearchBar model-value="locked" disabled />
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>EmptyState</h2>
+      <div class="ds-grid empty-grid">
+        <EmptyState title="Title only" />
+        <EmptyState title="With description" description="Explain why there is nothing here." />
+        <EmptyState
+          title="With action"
+          description="Offer a way forward."
+          action-label="Create item"
+          @action="log.unshift('EmptyState action()')"
+        />
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h3>Event log</h3>
+      <p v-if="!log.length" class="ds-event-log">Interact with a pattern to see emitted events.</p>
+      <div v-for="(entry, i) in log.slice(0, 8)" :key="i" class="ds-event-log">{{ entry }}</div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.results {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-6);
+}
+.empty-grid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+</style>
