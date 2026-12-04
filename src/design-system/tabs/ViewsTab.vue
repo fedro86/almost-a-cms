@@ -19,7 +19,12 @@ import { viewPreviews } from '../mocks/views'
         <RouterLink :to="view.path">open {{ view.path }}</RouterLink>
       </h3>
       <p class="ds-muted">{{ view.description }}</p>
-      <iframe class="ds-frame preview" :src="view.path" :title="`${view.name} preview`" loading="lazy" />
+      <iframe
+        class="ds-frame preview"
+        :src="view.path"
+        :title="`${view.name} preview`"
+        loading="lazy"
+      />
     </section>
   </div>
 </template>

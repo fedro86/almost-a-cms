@@ -31,9 +31,16 @@ function onAction() {
   <div>
     <section class="ds-section">
       <h2>SearchBar</h2>
-      <p class="ds-muted">BaseInput + BaseButton. Emits <code>search</code> and <code>clear</code>.</p>
+      <p class="ds-muted">
+        BaseInput + BaseButton. Emits <code>search</code> and <code>clear</code>.
+      </p>
       <div class="ds-card">
-        <SearchBar v-model="query" placeholder="Try “pricing” or “zzz”" @search="onSearch" @clear="onClear" />
+        <SearchBar
+          v-model="query"
+          placeholder="Try “pricing” or “zzz”"
+          @search="onSearch"
+          @clear="onClear"
+        />
         <ul v-if="results.length" class="results">
           <li v-for="r in results" :key="r">{{ r }}</li>
         </ul>

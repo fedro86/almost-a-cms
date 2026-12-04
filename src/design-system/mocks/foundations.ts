@@ -1,6 +1,7 @@
 /**
  * Mock/reference data for the Foundations tab.
- * Keep in sync with src/foundations/*.css whenever a token is added, renamed, or removed.
+ * Keep in sync with src/foundations/*.css whenever a token is added, renamed, or removed:
+ * src/__tests__/board-sync.test.ts fails if a token declared there is missing here.
  */
 export const colorTokens = {
   palette: [
@@ -11,10 +12,15 @@ export const colorTokens = {
     '--color-neutral-500',
     '--color-neutral-700',
     '--color-neutral-900',
+    '--color-brand-300',
+    '--color-brand-400',
     '--color-brand-500',
     '--color-brand-600',
+    '--color-success-400',
     '--color-success-500',
+    '--color-warning-400',
     '--color-warning-500',
+    '--color-danger-400',
     '--color-danger-500',
   ],
   semantic: [
@@ -29,6 +35,7 @@ export const colorTokens = {
     '--color-success',
     '--color-warning',
     '--color-danger',
+    '--color-on-danger',
     '--color-focus-ring',
   ],
 }
@@ -57,5 +64,16 @@ export const spacingTokens = [
 export const radiusTokens = ['--radius-sm', '--radius-md', '--radius-lg', '--radius-full']
 
 export const shadowTokens = ['--shadow-sm', '--shadow-md', '--shadow-lg']
+
+export const sizeTokens = ['--size-sidebar', '--size-content-narrow']
+
+/** Tokens without a visual swatch: shown as name + resolved value. */
+export const referenceTokens = [
+  { group: 'Font families', tokens: ['--font-sans', '--font-mono'] },
+  { group: 'Line heights', tokens: ['--leading-tight', '--leading-normal'] },
+  { group: 'Z-index', tokens: ['--z-base', '--z-sticky', '--z-overlay', '--z-modal'] },
+  { group: 'Breakpoints (reference only)', tokens: ['--bp-sm', '--bp-md', '--bp-lg'] },
+  { group: 'Motion', tokens: ['--duration-fast', '--easing-standard'] },
+]
 
 export const themes = ['light', 'dark'] as const

@@ -5,10 +5,10 @@
  */
 import BaseButton from '@/components/BaseButton.vue'
 
-withDefaults(
-  defineProps<{ title: string; description?: string; actionLabel?: string }>(),
-  { description: undefined, actionLabel: undefined },
-)
+withDefaults(defineProps<{ title: string; description?: string; actionLabel?: string }>(), {
+  description: undefined,
+  actionLabel: undefined,
+})
 
 const emit = defineEmits<{ action: [] }>()
 </script>

@@ -15,8 +15,8 @@ const filled = ref('Hello')
     <section class="ds-section">
       <h2>BaseButton</h2>
       <p class="ds-muted">
-        Variants × sizes, plus disabled. Hover / focus states are live (tab to focus).
-        Clicks: {{ clicks }}
+        Variants × sizes, plus disabled. Hover / focus states are live (tab to focus). Clicks:
+        {{ clicks }}
       </p>
       <div v-for="size in buttonSizes" :key="size">
         <h3>size="{{ size }}"</h3>

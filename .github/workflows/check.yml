@@ -1,0 +1,25 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - name: Board is not in the production bundle
+        run: |
+          if grep -rq "Design System Board" dist/; then
+            echo "::error::The /design-system board leaked into dist/. See CLAUDE.md > The board is dev-only."
+            exit 1
+          fi
