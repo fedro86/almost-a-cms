@@ -2,11 +2,22 @@
 import { computed, ref } from 'vue'
 import SearchBar from '@/patterns/SearchBar.vue'
 import EmptyState from '@/patterns/EmptyState.vue'
-import { mockSearchCorpus } from '../mocks/patterns'
+import AppNav from '@/patterns/AppNav.vue'
+import { mockSearchCorpus, mockNavItems } from '../mocks/patterns'
+// @scaffold:imports
 
 const query = ref('')
 const submitted = ref('')
 const log = ref<string[]>([])
+const activeNav = ref(mockNavItems[0]?.id ?? '')
+const navItems = computed(() =>
+  mockNavItems.map((item) => ({ ...item, active: item.id === activeNav.value })),
+)
+
+function onNavigate(id: string) {
+  activeNav.value = id
+  log.value.unshift(`navigate("${id}")`)
+}
 
 const results = computed(() =>
   mockSearchCorpus.filter((entry) => entry.toLowerCase().includes(submitted.value.toLowerCase())),
@@ -73,6 +84,26 @@ function onAction() {
     </section>
 
     <section class="ds-section">
+      <h2>AppNav</h2>
+      <p class="ds-muted">
+        Plain links + <code>navigate</code> event; the view wires the router. Active item has
+        <code>aria-current="page"</code>. Cmd/Ctrl-click keeps the browser default.
+      </p>
+      <div class="ds-grid nav-grid">
+        <div class="ds-card nav-card">
+          <span class="ds-label">interactive</span>
+          <AppNav :items="navItems" label="Board demo" @navigate="onNavigate" />
+        </div>
+        <div class="ds-card nav-card">
+          <span class="ds-label">no active item</span>
+          <AppNav :items="mockNavItems" label="Board demo, inactive" />
+        </div>
+      </div>
+    </section>
+
+    <!-- @scaffold:sections -->
+
+    <section class="ds-section">
       <h3>Event log</h3>
       <p v-if="!log.length" class="ds-event-log">Interact with a pattern to see emitted events.</p>
       <div v-for="(entry, i) in log.slice(0, 8)" :key="i" class="ds-event-log">{{ entry }}</div>
@@ -87,5 +118,11 @@ function onAction() {
 }
 .empty-grid {
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.nav-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.nav-card {
+  background: var(--color-surface);
 }
 </style>

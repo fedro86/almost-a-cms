@@ -1,18 +1,13 @@
 <script setup lang="ts">
 /**
- * VIEW (layer 5) — wires real data (services, composables) into layouts and patterns.
+ * VIEW (layer 5) — child of ShellView; wires the items service into patterns.
  * Previewed in src/design-system/tabs/ViewsTab.vue.
  */
 import { onMounted, ref } from 'vue'
-import AppShellLayout from '@/layouts/AppShellLayout.vue'
 import SearchBar from '@/patterns/SearchBar.vue'
 import EmptyState from '@/patterns/EmptyState.vue'
 import BaseBadge, { type BadgeTone } from '@/components/BaseBadge.vue'
-import BaseButton from '@/components/BaseButton.vue'
-import { useTheme } from '@/composables/useTheme'
 import { fetchItems, type Item, type ItemStatus } from '@/services/itemsApi'
-
-const { theme, toggleTheme } = useTheme()
 
 const query = ref('')
 const items = ref<Item[]>([])
@@ -42,23 +37,7 @@ onMounted(() => load())
 </script>
 
 <template>
-  <AppShellLayout>
-    <template #header>
-      <div class="view-header">
-        <strong>almost-a-cms</strong>
-        <BaseButton variant="secondary" size="sm" @click="toggleTheme">
-          Theme: {{ theme }}
-        </BaseButton>
-      </div>
-    </template>
-
-    <template #sidebar>
-      <nav class="view-nav">
-        <RouterLink to="/">Dashboard</RouterLink>
-        <RouterLink to="/settings">Settings</RouterLink>
-      </nav>
-    </template>
-
+  <section>
     <h1>Dashboard</h1>
     <SearchBar v-model="query" placeholder="Search items…" @search="load" @clear="reset" />
 
@@ -76,30 +55,10 @@ onMounted(() => load())
       action-label="Reset search"
       @action="reset"
     />
-
-    <template #footer>Content is served by a local stub API.</template>
-  </AppShellLayout>
+  </section>
 </template>
 
 <style scoped>
-.view-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.view-nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.view-nav a {
-  color: var(--color-text);
-  text-decoration: none;
-}
-.view-nav a.router-link-exact-active {
-  color: var(--color-primary);
-  font-weight: var(--weight-bold);
-}
 .view-list {
   list-style: none;
   padding: 0;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { viewPreviews } from '../mocks/views'
+import { shellViews, viewPreviews } from '../mocks/views'
 </script>
 
 <template>
@@ -11,6 +11,14 @@ import { viewPreviews } from '../mocks/views'
         API and default store state (no backend). Each preview is an iframe of the real route, so
         layouts and media queries behave as in the app; drag the corner to resize.
       </p>
+    </section>
+
+    <section class="ds-section">
+      <h3>Shell</h3>
+      <div v-for="shell in shellViews" :key="shell.name" class="ds-card">
+        <strong>{{ shell.name }}</strong>
+        <p class="ds-muted">{{ shell.description }}</p>
+      </div>
     </section>
 
     <section v-for="view in viewPreviews" :key="view.name" class="ds-section">
