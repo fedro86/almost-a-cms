@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import BaseButton from './BaseButton.vue'
+import BaseButton from '@/components/BaseButton.vue'
 
 describe('BaseButton', () => {
   it('renders the slot with default variant, size and type', () => {

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import SearchBar from './SearchBar.vue'
+import SearchBar from '@/patterns/SearchBar.vue'
 
 describe('SearchBar', () => {
   it('updates v-model while typing', async () => {

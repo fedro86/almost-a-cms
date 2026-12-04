@@ -53,7 +53,7 @@ function navigate(id: string) {
 
     <RouterView />
 
-    <template #footer>Content is served by a local stub API.</template>
+    <template #footer>Demo data: a local stub API and an in-memory store, no backend.</template>
   </AppShellLayout>
 </template>
 

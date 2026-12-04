@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildRoutes } from './router'
-import { flattenPaths } from './__tests__/helpers'
+import { buildRoutes } from '@/router'
+import { flattenPaths } from '@/__tests__/helpers'
 
 const paths = (isDev: boolean) => flattenPaths(buildRoutes(isDev))
 

@@ -4,12 +4,14 @@
  * two restatements must share the same "In short" summary.
  */
 import { describe, expect, it } from 'vitest'
-import { read } from './helpers'
+import { read } from '@/__tests__/helpers'
 
 const MIRRORS = ['AGENTS.md', '.cursor/rules/design-system.mdc']
 
 /** The body of a `## heading` section, up to the next heading of level 2 or 3. */
-function section(markdown: string, heading: string): string {
+function section(raw: string, heading: string): string {
+  // Normalise CRLF checkouts (e.g. Windows with core.autocrlf) before matching headings.
+  const markdown = raw.replace(/\r\n/g, '\n')
   const start = markdown.indexOf(`\n## ${heading}\n`)
   if (start === -1) return ''
   const body = markdown.slice(start + heading.length + 5)

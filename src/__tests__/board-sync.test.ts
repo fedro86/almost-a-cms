@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildRoutes } from '@/router'
 import { shellViews, viewPreviews } from '@/design-system/mocks/views'
-import { ROOT, leafPaths, read, sfcNames } from './helpers'
+import { ROOT, leafPaths, read, sfcNames } from '@/__tests__/helpers'
 
 const LAYER_TABS = [
   { layer: 'components', tab: 'ComponentsTab.vue', mocks: 'src/design-system/mocks/components.ts' },

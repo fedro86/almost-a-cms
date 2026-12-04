@@ -37,20 +37,21 @@ if (kind === 'layout' && !name.endsWith('Layout')) fail('Layout names must end w
 const kebab = name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 const camel = name[0].toLowerCase() + name.slice(1)
 
-const touched = []
+// All changes are staged in memory and written only once every step has succeeded, so a
+// failure (missing marker, existing file, route clash) leaves the repository untouched.
+const pending = new Map()
+
+const current = (path) => pending.get(path) ?? readFileSync(join(ROOT, path), 'utf8')
+const stage = (path, content) => pending.set(path, content)
 
 function create(path, content) {
-  const abs = join(ROOT, path)
-  if (existsSync(abs)) fail(`${path} already exists.`)
-  writeFileSync(abs, content)
-  touched.push(path)
+  if (existsSync(join(ROOT, path)) || pending.has(path)) fail(`${path} already exists.`)
+  stage(path, content)
 }
 
 /** Insert `text` on the line(s) right above the line that contains `marker`. */
 function insertAbove(path, marker, text) {
-  const abs = join(ROOT, path)
-  const source = readFileSync(abs, 'utf8')
-  const lines = source.split('\n')
+  const lines = current(path).split('\n')
   const index = lines.findIndex((line) => line.includes(marker))
   if (index === -1) fail(`Marker "${marker}" not found in ${path}. Restore it, then retry.`)
   const indent = lines[index].match(/^\s*/)[0]
@@ -59,15 +60,12 @@ function insertAbove(path, marker, text) {
     .split('\n')
     .map((line) => (line ? indent + line : line))
   lines.splice(index, 0, ...block)
-  writeFileSync(abs, lines.join('\n'))
-  if (!touched.includes(path)) touched.push(path)
+  stage(path, lines.join('\n'))
 }
 
 /** Insert an import after the last top-level import of a TS module. */
 function addImport(path, statement) {
-  const abs = join(ROOT, path)
-  const source = readFileSync(abs, 'utf8')
-  const lines = source.split('\n')
+  const lines = current(path).split('\n')
   let last = -1
   lines.forEach((line, i) => {
     if (/^import .* from /.test(line)) last = i
@@ -77,14 +75,11 @@ function addImport(path, statement) {
     last = endOfHeader
   }
   lines.splice(last + 1, 0, statement)
-  writeFileSync(abs, lines.join('\n'))
-  if (!touched.includes(path)) touched.push(path)
+  stage(path, lines.join('\n'))
 }
 
 function append(path, text) {
-  const abs = join(ROOT, path)
-  writeFileSync(abs, `${readFileSync(abs, 'utf8').replace(/\n*$/, '\n')}\n${text}`)
-  if (!touched.includes(path)) touched.push(path)
+  stage(path, `${current(path).replace(/\n*$/, '\n')}\n${text}`)
 }
 
 const scaffolders = {
@@ -294,6 +289,12 @@ defineSlots<{
     const base = name.slice(0, -'View'.length)
     const slug = base.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
     const title = base.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    // Reserved paths and any route path/name already in src/router.ts would shadow or clash.
+    const RESERVED = ['design-system']
+    const router = current('src/router.ts')
+    if (RESERVED.includes(slug) || new RegExp(`(path|name): '/?${slug}'`).test(router)) {
+      fail(`A route "/${slug}" (or a route named "${slug}") already exists or is reserved.`)
+    }
     create(
       `src/views/${name}.vue`,
       `<script setup lang="ts">
@@ -331,6 +332,9 @@ import EmptyState from '@/patterns/EmptyState.vue'
 }
 
 scaffolders[kind]()
+
+const touched = [...pending.keys()]
+for (const [path, content] of pending) writeFileSync(join(ROOT, path), content)
 
 try {
   execFileSync('npx', ['prettier', '--write', '--log-level', 'warn', ...touched], {

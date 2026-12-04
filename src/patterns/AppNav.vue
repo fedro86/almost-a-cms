@@ -3,7 +3,8 @@
  * PATTERN (layer 3) — navigation list; props + emit only.
  * It renders plain links and emits `navigate`: the view decides what navigating means
  * (vue-router, analytics, ...). Modified clicks (cmd/ctrl/shift, middle button) keep the
- * browser default so "open in new tab" still works.
+ * browser default so "open in new tab" still works. Plain left-clicks are always
+ * intercepted, so consumers must listen to `@navigate`: without a listener the links are inert.
  * Showcased in src/design-system/tabs/PatternsTab.vue.
  */
 export interface NavItem {
