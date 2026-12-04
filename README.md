@@ -16,9 +16,9 @@ This is the first step of the project; the plan is to share it later as an open-
 | - | ----- | ------ | ---------------- |
 | 1 | **Foundations** | `src/foundations/` | Design tokens as CSS custom properties: color palette, semantic colors, typography, spacing, radii, shadows, z-index, breakpoints, light/dark themes. No logic. |
 | 2 | **Components** | `src/components/` | Atomic, presentational UI: `BaseButton`, `BaseBadge`, `BaseInput`. |
-| 3 | **Patterns** | `src/patterns/` | Composed UX blocks: `SearchBar`, `EmptyState`. |
+| 3 | **Patterns** | `src/patterns/` | Composed UX blocks: `SearchBar`, `EmptyState`, `AppNav`. |
 | 4 | **Layouts** | `src/layouts/` | Page skeletons built only with `<slot>`: `AppShellLayout`, `AuthLayout`. |
-| 5 | **Views** | `src/views/` | Routed screens that wire real data: `DashboardView`, `SettingsView`. |
+| 5 | **Views** | `src/views/` | Routed screens that wire real data: `ShellView` (parent: header, nav, theme) with `DashboardView` and `SettingsView` as children. |
 
 Supporting folders: `src/composables/` (`useTheme`), `src/stores/` (a tiny Pinia store),
 `src/services/` (a stub API client, no network), and `src/design-system/` (the dev-only board).
@@ -29,11 +29,12 @@ src/
 ├── App.vue
 ├── router.ts               # buildRoutes(isDev) + createAppRouter()
 ├── router.test.ts          # board present in dev routes, absent in prod routes
+├── __tests__/              # guard tests: board sync, agent-docs sync
 ├── foundations/            # tokens.css, typography.css, themes.css
 ├── components/             # BaseButton.vue, BaseBadge.vue, BaseInput.vue
-├── patterns/               # SearchBar.vue, EmptyState.vue
+├── patterns/               # SearchBar.vue, EmptyState.vue, AppNav.vue
 ├── layouts/                # AppShellLayout.vue, AuthLayout.vue
-├── views/                  # DashboardView.vue, SettingsView.vue
+├── views/                  # ShellView.vue, DashboardView.vue, SettingsView.vue
 ├── design-system/          # DEV ONLY
 │   ├── DesignSystemView.vue
 │   ├── mocks/
@@ -81,14 +82,29 @@ the route table, and the verification steps below check the built `dist/`.
 | `npm run dev` | Vite dev server (includes `/design-system`). |
 | `npm run build` | Type-checks with `vue-tsc`, then runs the Vite production build (no board). |
 | `npm run preview` | Serves the production build locally. |
-| `npm run lint` | ESLint (Vue + TypeScript) **and** the dependency-cruiser boundary check. |
-| `npm run lint:eslint` | ESLint only. |
+| `npm run new -- <kind> <Name>` | Scaffolds a `component`, `pattern`, `layout` or `view` already wired into the board (and, for views, into the router and nav). |
+| `npm run format` / `format:check` | Prettier. |
+| `npm run lint` | ESLint, Stylelint **and** the dependency-cruiser boundary check. |
+| `npm run lint:eslint` | ESLint only (code quality + purity of the UI layers). |
+| `npm run lint:styles` | Stylelint only (tokens instead of hard-coded values). |
 | `npm run lint:boundaries` | dependency-cruiser only (`.dependency-cruiser.cjs`). |
 | `npm run typecheck` | `vue-tsc --build` (no emit). |
-| `npm run test` | Vitest (`buildRoutes(false)` has no `/design-system`; `buildRoutes(true)` does). |
-| `npm run check` | `lint` + `typecheck` + `test`. Fails on any boundary violation. |
+| `npm run test` | Vitest: router guard, board-sync and agent-docs guards, component tests. |
+| `npm run check` | `format:check` + `lint` + `typecheck` + `test`. Runs on pre-commit and in CI. |
 
-Requires Node `>= 20.19`.
+Requires Node 22, 24 or ≥ 26 (see `.nvmrc`); dependency-cruiser does not run on odd releases such as 25.
+
+## Harness for agents
+
+The rules in `CLAUDE.md` are enforced at three moments:
+
+- **While editing** — `.claude/settings.json` registers a Claude Code PostToolUse hook (`scripts/agent-check.mjs`). After each edit under `src/` it runs dependency-cruiser, ESLint and Stylelint and sends violations back to the agent.
+- **On commit** — `simple-git-hooks` runs `npm run check` (installed by `npm install` via `prepare`).
+- **On pull requests** — `.github/workflows/check.yml` runs `check`, `build`, and verifies the board is not in `dist/`.
+
+Guard tests turn the "keep in sync" rules into failures with actionable messages:
+`src/__tests__/board-sync.test.ts` (every token, component, pattern, layout and view is on the board)
+and `src/__tests__/agent-docs.test.ts` (`AGENTS.md` and the Cursor rule match `CLAUDE.md`).
 
 ## Why dependency-cruiser for boundaries
 
@@ -97,12 +113,12 @@ rather than `eslint-plugin-boundaries`:
 
 - **Made for module graphs.** It checks architecture rules against the dependency graph and prints a clear report: rule name, offending edge, and an explanation of the fix. That suits agents better than ESLint element configs.
 - **Vue SFCs, TypeScript and path aliases out of the box.** It parses `.vue` files, follows `import type` edges, and resolves the `@/` alias from `tsconfig.app.json`. It can also forbid *transitive* reachability (a component that reaches a store through a composable).
-- **ESLint stays about code quality.** Architecture lives in one declarative file, `.dependency-cruiser.cjs`.
+- **ESLint stays about code quality.** Import architecture lives in one declarative file, `.dependency-cruiser.cjs`. ESLint only adds what an import graph cannot see: globals (`fetch`, `localStorage`, ...), `<RouterLink>` and `$route` inside the pure layers.
 
 Enforced rules (see `.dependency-cruiser.cjs`):
 
 - `views → layouts → patterns → components → foundations`, one direction only;
-- `components/`, `patterns/` and `layouts/` must not import `stores/` or `services/`, directly or transitively;
+- `components/`, `patterns/` and `layouts/` must not import `stores/` or `services/`, directly or transitively, nor `vue-router` or `pinia`;
 - `stores/` and `services/` may be imported only by `views/`;
 - `foundations/` must not import any other `src/` module;
 - `composables/`, `stores/` and `services/` must not import UI layers;
