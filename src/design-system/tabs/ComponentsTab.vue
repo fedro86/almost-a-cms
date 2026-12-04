@@ -4,6 +4,7 @@ import BaseButton from '@/components/BaseButton.vue'
 import BaseBadge from '@/components/BaseBadge.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import { buttonVariants, buttonSizes, badgeTones } from '../mocks/components'
+// @scaffold:imports
 
 const clicks = ref(0)
 const text = ref('')
@@ -51,6 +52,8 @@ const filled = ref('Hello')
         <BaseInput model-value="bad@" label="Error" error="Enter a valid email" />
       </div>
     </section>
+
+    <!-- @scaffold:sections -->
   </div>
 </template>
 
