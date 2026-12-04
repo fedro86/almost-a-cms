@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppShellLayout from '@/layouts/AppShellLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
+// @scaffold:imports
 </script>
 
 <template>
@@ -32,6 +33,8 @@ import AuthLayout from '@/layouts/AuthLayout.vue'
         </AuthLayout>
       </div>
     </section>
+
+    <!-- @scaffold:sections -->
   </div>
 </template>
 

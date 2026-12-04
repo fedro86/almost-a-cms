@@ -86,6 +86,6 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
 }
 .base-button--danger {
   background: var(--color-danger);
-  color: var(--color-neutral-0);
+  color: var(--color-on-danger);
 }
 </style>

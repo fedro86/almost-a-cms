@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import {
   colorTokens,
   typeScale,
@@ -6,8 +7,19 @@ import {
   spacingTokens,
   radiusTokens,
   shadowTokens,
+  sizeTokens,
+  referenceTokens,
   themes,
 } from '../mocks/foundations'
+
+// Resolved values of the reference tokens (the board is dev-only, so it may read the DOM).
+const resolved = ref<Record<string, string>>({})
+onMounted(() => {
+  const style = getComputedStyle(document.documentElement)
+  resolved.value = Object.fromEntries(
+    referenceTokens.flatMap((g) => g.tokens).map((t) => [t, style.getPropertyValue(t).trim()]),
+  )
+})
 </script>
 
 <template>
@@ -72,6 +84,26 @@ import {
           :style="{ boxShadow: `var(${token})` }"
         >
           <span class="ds-label">{{ token }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Layout sizes</h2>
+      <div v-for="token in sizeTokens" :key="token" class="type-row">
+        <span class="ds-label">{{ token }}</span>
+        <span class="space-bar" :style="{ width: `var(${token})` }" />
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Reference tokens</h2>
+      <p class="ds-muted">Tokens without a swatch, with their resolved value.</p>
+      <div v-for="group in referenceTokens" :key="group.group">
+        <h3>{{ group.group }}</h3>
+        <div v-for="token in group.tokens" :key="token" class="type-row">
+          <span class="ds-label">{{ token }}</span>
+          <code>{{ resolved[token] }}</code>
         </div>
       </div>
     </section>

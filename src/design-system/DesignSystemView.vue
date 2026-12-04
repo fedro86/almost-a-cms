@@ -43,9 +43,7 @@ function select(id: string) {
         <h1 class="ds-board__title">Design System Board</h1>
         <p class="ds-muted">Dev-only living catalogue of every layer, rendered from real code.</p>
       </div>
-      <button type="button" class="ds-board__theme" @click="toggleTheme">
-        Theme: {{ theme }}
-      </button>
+      <button type="button" class="ds-board__theme" @click="toggleTheme">Theme: {{ theme }}</button>
     </header>
 
     <nav class="ds-board__tabs" role="tablist" aria-label="Design system layers">
