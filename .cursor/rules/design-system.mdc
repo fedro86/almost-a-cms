@@ -21,5 +21,6 @@ Source of truth: `CLAUDE.md` at the repo root. Keep this file aligned with it; i
 - **Tokens:** style with semantic tokens (`var(--color-text)`, `var(--space-4)`); raw palette tokens only in `src/foundations/themes.css`.
 - **Data wiring:** only `views/` import `stores/` and `services/`.
 - **Board sync:** a change to a token, component, pattern, layout or view is incomplete until the matching `src/design-system/tabs/*Tab.vue` and `src/design-system/mocks/*` show it. Scaffold new units with `npm run new -- <component|pattern|layout|view> <Name>`.
+- **Contrast:** text and controls stay at WCAG AA in both themes (`src/__tests__/contrast.test.ts`). Change the look through tokens: `/modify-design`, or the board's Setup tab for broad changes.
 - **Board is dev-only:** `/design-system` is registered only in dev via a lazy import in `src/router.ts`. No other production file may import `src/design-system/`.
 - **Verify:** run `npm run check` (Prettier + ESLint + Stylelint + dependency-cruiser + vue-tsc + Vitest) before committing; the pre-commit hook and CI run it too. Never use `--no-verify`.

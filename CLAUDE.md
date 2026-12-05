@@ -38,7 +38,8 @@ Supporting folders:
 - `src/services/` — API clients (currently an in-memory stub). Imported **only** by `views/`.
 - `src/design-system/` — the dev-only board (see below).
 - `src/__tests__/` — repository guard tests (board sync, agent-docs sync). Test-only.
-- `scripts/` — the `npm run new` scaffolder and the Claude Code hook (`agent-check.mjs`).
+- `scripts/` — the `npm run new` scaffolder, the one-time `init-project.mjs` and the Claude Code hook (`agent-check.mjs`).
+- `tooling/` — the dev-server plugin that lets the board's Setup tab save tokens (`design-tokens-plugin.ts`). Never part of a production build.
 
 ### Purity rules
 
@@ -86,6 +87,7 @@ Every rule above is checked by a tool. Each error message names the rule and the
 | No globals (`window`, `fetch`, `localStorage`, ...), `<RouterLink>` or `$route` in pure layers | ESLint (`eslint.config.ts`, `app/pure-layers`) |
 | Tokens only, no raw palette outside foundations | Stylelint (`stylelint.config.mjs`, `npm run lint:styles`) |
 | Board shows every token, component, pattern, layout and view | `src/__tests__/board-sync.test.ts` |
+| Text and controls readable (WCAG AA) in both themes | `src/__tests__/contrast.test.ts` (pairs in `src/design-system/setup/contrast.ts`) |
 | `AGENTS.md` / `.cursor` rules match this file | `src/__tests__/agent-docs.test.ts` |
 | Board absent from production | `src/router.test.ts` + CI grep of `dist/` |
 | Formatting | Prettier (`npm run format:check`) |
@@ -97,6 +99,14 @@ Where it runs:
 - **On every PR** — `.github/workflows/check.yml` runs `npm run check` and `npm run build`, then checks that the board is not in `dist/`.
 
 Node: use the version in `.nvmrc` (dependency-cruiser refuses odd/EOL Node releases such as 25).
+
+## Design workflow
+
+- **`/init-design`** (Claude Code skill, once per project): asks only for the package manager and the project name, runs `scripts/init-project.mjs`, then opens the board's **Setup** tab (`/design-system?tab=setup`). All visual choices are made there, not in the terminal.
+- **Setup tab**: brand, neutral and status colors, fonts, type scale, radius, density, shadows. Shades are derived in OKLCH (`src/design-system/setup/`), the real components preview live in both themes with a contrast table, and Save writes only the touched groups into `src/foundations/tokens.css` and `typography.css` through the dev-server plugin.
+- **`/modify-design <request>`** (Claude Code skill): plain-language adjustments, made on tokens first, then `check`.
+
+The Setup tab only changes values of tokens that already exist. New tokens are added by hand (and to `mocks/foundations.ts`).
 
 ## Commands
 

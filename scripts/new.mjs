@@ -19,7 +19,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const KINDS = ['component', 'pattern', 'layout', 'view']
 
-const [kind, name] = process.argv.slice(2)
+// Some package managers forward the `--` separator to the script: ignore it.
+const [kind, name] = process.argv.slice(2).filter((arg) => arg !== '--')
 
 function fail(message) {
   console.error(`\n✖ ${message}\n\nUsage: npm run new -- <${KINDS.join('|')}> <PascalCaseName>\n`)
