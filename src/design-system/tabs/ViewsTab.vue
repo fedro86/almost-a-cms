@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { viewPreviews } from '../mocks/views'
+import { shellViews, viewPreviews } from '../mocks/views'
 </script>
 
 <template>
@@ -13,13 +13,26 @@ import { viewPreviews } from '../mocks/views'
       </p>
     </section>
 
+    <section class="ds-section">
+      <h3>Shell</h3>
+      <div v-for="shell in shellViews" :key="shell.name" class="ds-card">
+        <strong>{{ shell.name }}</strong>
+        <p class="ds-muted">{{ shell.description }}</p>
+      </div>
+    </section>
+
     <section v-for="view in viewPreviews" :key="view.name" class="ds-section">
       <h3>
         {{ view.name }} —
         <RouterLink :to="view.path">open {{ view.path }}</RouterLink>
       </h3>
       <p class="ds-muted">{{ view.description }}</p>
-      <iframe class="ds-frame preview" :src="view.path" :title="`${view.name} preview`" loading="lazy" />
+      <iframe
+        class="ds-frame preview"
+        :src="view.path"
+        :title="`${view.name} preview`"
+        loading="lazy"
+      />
     </section>
   </div>
 </template>

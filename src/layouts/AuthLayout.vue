@@ -31,7 +31,7 @@ defineSlots<{
 }
 .auth-layout__card {
   width: 100%;
-  max-width: 420px;
+  max-width: var(--size-content-narrow);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);

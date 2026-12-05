@@ -25,7 +25,7 @@ defineSlots<{
 .app-shell {
   display: grid;
   min-height: 100%;
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: var(--size-sidebar) 1fr;
   grid-template-rows: auto 1fr auto;
   grid-template-areas:
     'header header'

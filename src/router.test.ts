@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { buildRoutes } from './router'
+import { buildRoutes } from '@/router'
+import { flattenPaths } from '@/__tests__/helpers'
 
-const paths = (isDev: boolean) => buildRoutes(isDev).map((route) => route.path)
+const paths = (isDev: boolean) => flattenPaths(buildRoutes(isDev))
 
 describe('buildRoutes', () => {
   it('does not register /design-system in production', () => {

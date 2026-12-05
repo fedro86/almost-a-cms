@@ -15,8 +15,16 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
  */
 export function buildRoutes(isDev: boolean): RouteRecordRaw[] {
   const routes: RouteRecordRaw[] = [
-    { path: '/', name: 'dashboard', component: () => import('@/views/DashboardView.vue') },
-    { path: '/settings', name: 'settings', component: () => import('@/views/SettingsView.vue') },
+    {
+      // ShellView renders the app chrome (header, nav, theme) once; children fill <RouterView />.
+      path: '/',
+      component: () => import('@/views/ShellView.vue'),
+      children: [
+        { path: '', name: 'dashboard', component: () => import('@/views/DashboardView.vue') },
+        { path: 'settings', name: 'settings', component: () => import('@/views/SettingsView.vue') },
+        // @scaffold:routes (keep this marker: `npm run new -- view` adds child routes above it)
+      ],
+    },
   ]
 
   if (import.meta.env.DEV && isDev) {

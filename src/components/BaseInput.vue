@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useId } from 'vue'
+
 /**
  * COMPONENT (layer 2) — pure: v-model (props + emit) only.
  * Showcased in src/design-system/tabs/ComponentsTab.vue.
@@ -16,7 +18,8 @@ withDefaults(
 
 const model = defineModel<string>({ default: '' })
 const emit = defineEmits<{ enter: [value: string] }>()
-const id = `base-input-${Math.random().toString(36).slice(2, 9)}`
+// Stable, SSR-safe id that links <label> and <input>.
+const id = useId()
 </script>
 
 <template>
@@ -30,9 +33,10 @@ const id = `base-input-${Math.random().toString(36).slice(2, 9)}`
       :placeholder="placeholder"
       :disabled="disabled"
       :aria-invalid="!!error"
+      :aria-describedby="error ? `${id}-error` : undefined"
       @keydown.enter="emit('enter', model)"
-    >
-    <p v-if="error" class="base-input__error">{{ error }}</p>
+    />
+    <p v-if="error" :id="`${id}-error`" class="base-input__error">{{ error }}</p>
   </div>
 </template>
 

@@ -86,6 +86,16 @@ module.exports = {
       to: { path: [LAYER.stores, LAYER.services], reachable: true },
     },
     {
+      name: 'purity-no-router-or-pinia',
+      severity: 'error',
+      comment:
+        'components/, patterns/ and layouts/ must not import vue-router or pinia (no useRoute, ' +
+        'useRouter, defineStore, storeToRefs...). Take the data as props and emit events; let the ' +
+        'view read the router or the store and pass values down.',
+      from: { path: [LAYER.components, LAYER.patterns, LAYER.layouts] },
+      to: { path: '(^|/)node_modules/(vue-router|pinia)/' },
+    },
+    {
       name: 'stores-only-from-views',
       severity: 'error',
       comment: 'stores/ may be imported only by views/ (and by other stores).',
@@ -102,7 +112,8 @@ module.exports = {
     {
       name: 'composables-no-ui-layers',
       severity: 'error',
-      comment: 'composables/ hold reusable reactive logic and must not import UI layers or the board.',
+      comment:
+        'composables/ hold reusable reactive logic and must not import UI layers or the board.',
       from: { path: LAYER.composables },
       to: {
         path: [LAYER.components, LAYER.patterns, LAYER.layouts, LAYER.views, LAYER.designSystem],
@@ -164,7 +175,9 @@ module.exports = {
 
   options: {
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: '(^|/)(dist|coverage)/' },
+    // Anchored to the repo root: an unanchored 'dist/' would also hide node_modules/*/dist/*,
+    // i.e. every npm import, so rules about packages (vue-router, pinia) could never fire.
+    exclude: { path: '^(dist|coverage)/' },
     // Also count `import type` edges: a type-only upward import is still an upward dependency.
     tsPreCompilationDeps: true,
     // Resolve the `@/` alias via tsconfig paths.
