@@ -4,14 +4,7 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import ui from '@nuxt/ui/vite'
 import { designTokensPlugin } from './tooling/design-tokens-plugin.ts'
-
-const LABELS = [
-  { color: 'secondary', variant: 'solid', class: 'text-on-secondary' },
-  { color: 'accent', variant: 'solid', class: 'text-on-accent' },
-  { color: 'success', variant: 'solid', class: 'text-on-success' },
-  { color: 'warning', variant: 'solid', class: 'text-on-warning' },
-  { color: 'error', variant: 'solid', class: 'text-on-danger' },
-] as const
+import { COLOR_TEXT } from './tooling/nuxt-ui-theme.ts'
 
 export default defineConfig({
   // designTokensPlugin is dev-server only: it lets the board's Setup tab save tokens.
@@ -31,10 +24,8 @@ export default defineConfig({
       theme: { colors: ['primary', 'secondary', 'accent', 'info', 'success', 'warning', 'error'] },
       ui: {
         colors: { accent: 'amber' },
-        // Nuxt UI puts one label color (text-inverted) on every solid fill; ours is picked per
-        // fill for contrast (--color-on-*, set by the board's Setup tab).
-        button: { compoundVariants: LABELS },
-        badge: { compoundVariants: LABELS },
+        button: { compoundVariants: COLOR_TEXT },
+        badge: { compoundVariants: COLOR_TEXT },
       },
     }),
     designTokensPlugin(),
