@@ -11,6 +11,7 @@ import AppShellLayout from '@/layouts/AppShellLayout.vue'
 import AppNav, { type NavItem } from '@/patterns/AppNav.vue'
 import UserMenu, { type UserMenuAction } from '@/patterns/UserMenu.vue'
 import AppLogo from '@/components/AppLogo.vue'
+import AppFooter, { type FooterLink } from '@/patterns/AppFooter.vue'
 import { useSettingsStore } from '@/stores/settings'
 import { useTheme } from '@/composables/useTheme'
 
@@ -32,6 +33,10 @@ const userActions: UserMenuAction[][] = [
   ],
   [{ id: 'sign-out', label: 'Sign out', icon: 'i-lucide-log-out', danger: true }],
 ]
+
+const footerLinks: FooterLink[] = import.meta.env.DEV
+  ? [{ label: 'Design board', href: '/design-system' }]
+  : []
 
 function onUserAction(id: string) {
   if (id === 'settings') void router.push({ name: 'settings' })
@@ -89,6 +94,12 @@ function navigate(id: string) {
 
     <RouterView />
 
-    <template #footer>Demo data: a local stub API and an in-memory store, no backend.</template>
+    <template #footer>
+      <AppFooter
+        status="Demo data"
+        note="A local stub API and an in-memory store, no backend yet."
+        :links="footerLinks"
+      />
+    </template>
   </AppShellLayout>
 </template>

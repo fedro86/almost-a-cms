@@ -225,6 +225,7 @@ export const sizeTokens = ['--size-sidebar', '--size-content-narrow']
 export const referenceTokens = [
   { group: 'Font families', tokens: ['--font-sans', '--font-heading', '--font-mono'] },
   { group: 'Letter-spacing', tokens: ['--tracking-heading'] },
+  { group: 'Tint strength (per theme)', tokens: ['--tint-strength'] },
   { group: 'Line heights', tokens: ['--leading-tight', '--leading-normal'] },
   { group: 'Z-index', tokens: ['--z-base', '--z-sticky', '--z-overlay', '--z-modal'] },
   { group: 'Breakpoints (reference only)', tokens: ['--bp-sm', '--bp-md', '--bp-lg'] },

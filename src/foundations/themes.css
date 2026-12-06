@@ -8,6 +8,8 @@
 :root,
 [data-theme='light'] {
   color-scheme: light;
+  /* How much a brand color tints a surface (color-mix): dark surfaces need more to show. */
+  --tint-strength: 8%;
   --color-bg: var(--color-neutral-0);
   --color-surface: var(--color-neutral-50);
   --color-border: var(--color-neutral-200);
@@ -41,6 +43,8 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
+  /* How much a brand color tints a surface (color-mix): dark surfaces need more to show. */
+  --tint-strength: 14%;
   --color-bg: var(--color-neutral-900);
   --color-surface: var(--color-neutral-800);
   --color-border: var(--color-neutral-700);

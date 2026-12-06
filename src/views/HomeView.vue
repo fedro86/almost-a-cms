@@ -84,15 +84,36 @@ const steps = [
   flex-direction: column;
   align-items: center;
   gap: var(--space-12);
-  max-width: 64rem;
+  max-width: 72rem;
   margin: 0 auto;
-  padding: var(--space-8) var(--space-4) var(--space-12);
+  padding: var(--space-6) var(--space-4) var(--space-12);
 }
+/* The hero sits on a drafting table: a primary tint with a dot grid, like the board it builds. */
 .home__hero {
+  --dot: color-mix(in oklab, var(--color-primary) 28%, transparent);
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
+  padding: var(--space-8) var(--space-6) var(--space-12);
+  border: 1px solid color-mix(in oklab, var(--color-primary) 18%, var(--color-border));
+  border-radius: var(--radius-lg);
+  position: relative;
+  background-color: color-mix(in oklab, var(--color-primary) var(--tint-strength), var(--color-bg));
   text-align: center;
+}
+/* The dot grid fades out where the text is. Content is positioned so it paints above it. */
+.home__hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, transparent 62%, black 100%);
+}
+.home__hero > * {
+  position: relative;
 }
 .home__title {
   max-width: 14ch;
@@ -118,8 +139,6 @@ const steps = [
 
 .home__next {
   width: 100%;
-  padding-top: var(--space-8);
-  border-top: 1px solid var(--color-border);
 }
 .home__next-title {
   margin: 0 0 var(--space-6);
@@ -128,16 +147,27 @@ const steps = [
 .home__steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-8);
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .home__step {
+  --tone: var(--color-primary);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
+  padding: var(--space-6);
+  border-top: 4px solid var(--tone);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--tone) var(--tint-strength), var(--color-bg));
+}
+.home__step:nth-child(2) {
+  --tone: var(--color-secondary);
+}
+.home__step:nth-child(3) {
+  --tone: var(--color-accent);
 }
 .home__num {
   display: grid;
@@ -169,11 +199,11 @@ const steps = [
 }
 .home__code,
 .home__where {
-  margin-top: var(--space-1);
+  margin-top: auto;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  border: 1px solid color-mix(in oklab, var(--tone) 30%, var(--color-border));
   font-size: var(--text-sm);
 }
 .home__code {
