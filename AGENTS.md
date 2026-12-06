@@ -21,7 +21,7 @@ into five layers, and a dev-only `/design-system` board renders every layer from
 | - | ----- | ------ | -------------- | ---------- |
 | 1 | Foundations | `src/foundations/` | Tokens only: colors, typography, spacing, radii, shadows, z-index, breakpoints, themes. No logic. | nothing in `src/` |
 | 2 | Components | `src/components/` | Nuxt UI (`U*`) is the component library, usable in every layer. This folder holds only our own presentational components, for what Nuxt UI lacks (`AppLogo`, `LayerStack`, `ContentTile`). | foundations, components |
-| 3 | Patterns | `src/patterns/` | Composed UX blocks built from Nuxt UI and our components (`SearchBar`, `EmptyState`, `AppNav`, `UserMenu`, `ContentMosaic`). | components, foundations |
+| 3 | Patterns | `src/patterns/` | Composed UX blocks built from Nuxt UI and our components (`SearchBar`, `EmptyState`, `AppNav`, `UserMenu`, `ContentMosaic`, `ThemePicker`). | components, foundations |
 | 4 | Layouts | `src/layouts/` | Spatial skeletons built with `<slot>`, on Nuxt UI's layout components where they fit; no business data (`AppShellLayout` on `UDashboardGroup`, `AuthLayout`). | patterns, components, foundations |
 | 5 | Views | `src/views/` | Routed screens (`ShellView` parent + child screens); the only layer that wires router, stores, services and composables. | every layer above, `stores/`, `services/`, `composables/` |
 

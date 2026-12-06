@@ -31,7 +31,7 @@ export const viewPreviews = [
     name: 'SettingsView',
     path: '/settings',
     description:
-      'UFormField + UInput + USwitch + UButton inside ShellView, fed by the settings store.',
+      'Profile (live UAvatar, UFormField + UInput, save or discard), Appearance (ThemePicker on useTheme) and Notifications (USwitch with descriptions), fed by the settings store.',
   },
   // @scaffold:views (keep this marker: `npm run new -- view` adds entries above it)
 ]

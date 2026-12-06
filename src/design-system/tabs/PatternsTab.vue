@@ -9,12 +9,16 @@ import { mockUser, mockUserActions } from '../mocks/patterns'
 import ContentMosaic from '@/patterns/ContentMosaic.vue'
 import { mockMosaicItems } from '../mocks/patterns'
 import type { MosaicStatus } from '@/patterns/ContentMosaic.vue'
+import ThemePicker from '@/patterns/ThemePicker.vue'
+import { mockThemeChoices } from '../mocks/patterns'
+import type { ThemeChoice } from '@/patterns/ThemePicker.vue'
 // @scaffold:imports
 
 const query = ref('')
 const submitted = ref('')
 const log = ref<string[]>([])
 const mosaicFilter = ref<MosaicStatus | null>(null)
+const themeChoice = ref<ThemeChoice>('light')
 const activeNav = ref(mockNavItems[0]?.id ?? '')
 const navItems = computed(() =>
   mockNavItems.map((item) => ({ ...item, active: item.id === activeNav.value })),
@@ -143,6 +147,24 @@ function onAction() {
         />
         <ContentMosaic :items="mockMosaicItems" filter="draft" />
         <ContentMosaic :items="[]" />
+      </div>
+    </section>
+    <section class="ds-section">
+      <h2>ThemePicker</h2>
+      <p class="ds-muted">
+        Light or dark, chosen by looking: each option is a miniature of the app painted with that
+        theme's tokens (<code>data-theme</code> on the miniature), whatever the board's theme. A
+        native radio group (arrows, Space). <code>v-model</code>, now
+        <code>{{ themeChoice }}</code>. Then each value selected.
+      </p>
+      <div class="ds-stack">
+        <ThemePicker v-model="themeChoice" name="ds-theme" />
+        <ThemePicker
+          v-for="choice in mockThemeChoices"
+          :key="choice"
+          :model-value="choice"
+          :name="`ds-theme-${choice}`"
+        />
       </div>
     </section>
     <!-- @scaffold:sections -->

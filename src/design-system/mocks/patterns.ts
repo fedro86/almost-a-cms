@@ -2,6 +2,7 @@
  * Mock data for the Patterns tab (static, no services).
  */
 import type { MosaicItem } from '@/patterns/ContentMosaic.vue'
+import type { ThemeChoice } from '@/patterns/ThemePicker.vue'
 import type { MenuUser, UserMenuAction } from '@/patterns/UserMenu.vue'
 import type { NavItem } from '@/patterns/AppNav.vue'
 export const mockSearchCorpus = [
@@ -39,3 +40,5 @@ export const mockMosaicItems: MosaicItem[] = [
   { id: '7', title: 'Changelog', status: 'published' },
   { id: '8', title: 'Privacy policy', status: 'published' },
 ]
+
+export const mockThemeChoices: ThemeChoice[] = ['light', 'dark']

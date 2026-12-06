@@ -164,6 +164,11 @@ onMounted(async () => {
 .dashboard__muted {
   color: var(--color-text-muted);
 }
+@media (max-width: 640px) {
+  .dashboard__title {
+    font-size: var(--text-2xl);
+  }
+}
 @media (max-width: 860px) {
   .dashboard__overview {
     grid-template-columns: 1fr;
