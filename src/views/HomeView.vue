@@ -16,19 +16,23 @@ const layers: Layer[] = [
   { id: 'views', name: 'Views', role: 'Routed screens with real data', tone: 'ink' },
 ]
 
-const steps = [
+/** The logo's three placed tiles, in its reading order; the fourth (outlined) is the product. */
+const tiles = [
   {
+    tone: 'primary',
     title: 'Choose the look',
     text: 'Colors, fonts, corners and density, previewed live in both themes.',
-    command: undefined,
-    where: isDev ? 'Board › Setup' : 'npm run dev, then /design-system',
+    link: isDev ? { label: 'Open Setup', href: '/design-system?tab=setup' } : undefined,
+    command: isDev ? undefined : 'npm run dev',
   },
   {
+    tone: 'secondary',
     title: 'Add a screen',
     text: 'Scaffolds the view, its route, its menu entry and its board preview.',
     command: 'npm run new -- view ReportsView',
   },
   {
+    tone: 'accent',
     title: 'Keep it green',
     text: 'Layers, tokens, contrast and the board, checked before every commit.',
     command: 'npm run check',
@@ -64,14 +68,31 @@ const steps = [
     </section>
 
     <section class="home__next" aria-labelledby="home-next">
-      <h2 id="home-next" class="home__next-title">Next steps</h2>
-      <ol class="home__steps">
-        <li v-for="(step, i) in steps" :key="step.title" class="home__step">
-          <span class="home__num" :class="`home__num--${i}`">{{ i + 1 }}</span>
-          <h3 class="home__step-title">{{ step.title }}</h3>
-          <p class="home__step-text">{{ step.text }}</p>
-          <code v-if="step.command" class="home__code">{{ step.command }}</code>
-          <span v-else class="home__where">{{ step.where }}</span>
+      <div class="home__next-intro">
+        <h2 id="home-next" class="home__next-title">Finish the set</h2>
+        <p class="home__next-text">
+          Three tiles are in place. Lay them down in order: the fourth one is yours.
+        </p>
+      </div>
+
+      <!-- The logo, scaled up: three placed tiles and the outlined slot of the product. -->
+      <ol class="home__tiles">
+        <li
+          v-for="tile in tiles"
+          :key="tile.title"
+          class="home__tile"
+          :class="`home__tile--${tile.tone}`"
+        >
+          <h3 class="home__tile-title">{{ tile.title }}</h3>
+          <p class="home__tile-text">{{ tile.text }}</p>
+          <a v-if="tile.link" class="home__tile-link" :href="tile.link.href">{{
+            tile.link.label
+          }}</a>
+          <code v-if="tile.command" class="home__tile-code">{{ tile.command }}</code>
+        </li>
+        <li class="home__tile home__tile--slot">
+          <h3 class="home__tile-title">Your product</h3>
+          <p class="home__tile-text">Rename it, replace this page, ship what you build.</p>
         </li>
       </ol>
     </section>
@@ -138,81 +159,112 @@ const steps = [
 }
 
 .home__next {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) 2fr;
+  gap: var(--space-8);
+  align-items: start;
   width: 100%;
 }
-.home__next-title {
-  margin: 0 0 var(--space-6);
-  font-size: var(--text-xl);
+.home__next-intro {
+  position: sticky;
+  top: var(--space-6);
 }
-.home__steps {
+.home__next-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-2xl);
+}
+.home__next-text {
+  margin: 0;
+  max-width: 24ch;
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+/* Tiles: the mark's geometry (2 × 2, a narrow gap, generous corners), in solid brand fills. */
+.home__tiles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-4);
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.home__step {
-  --tone: var(--color-primary);
+.home__tile {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
+  min-height: 13rem;
   padding: var(--space-6);
-  border-top: 4px solid var(--tone);
-  border-radius: var(--radius-md);
-  background: color-mix(in oklab, var(--tone) var(--tint-strength), var(--color-bg));
+  border-radius: var(--radius-lg);
 }
-.home__step:nth-child(2) {
-  --tone: var(--color-secondary);
-}
-.home__step:nth-child(3) {
-  --tone: var(--color-accent);
-}
-.home__num {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--radius-full);
-  font-weight: var(--weight-bold);
-}
-.home__num--0 {
+.home__tile--primary {
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
-.home__num--1 {
+.home__tile--secondary {
   background: var(--color-secondary);
   color: var(--color-on-secondary);
 }
-.home__num--2 {
+.home__tile--accent {
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
-.home__step-title {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-lg);
+.home__tile--slot {
+  /* As in the mark, the empty slot sits a little inset: not placed yet. */
+  margin: var(--space-2);
+  justify-content: center;
+  border: 2px dashed var(--color-text-muted);
+  color: var(--color-text);
 }
-.home__step-text {
+.home__tile-title {
   margin: 0;
+  font-size: var(--text-xl);
+}
+.home__tile-text {
+  margin: 0;
+  max-width: 30ch;
+}
+.home__tile--slot .home__tile-text {
   color: var(--color-text-muted);
 }
-.home__code,
-.home__where {
+.home__tile-link,
+.home__tile-code {
   margin-top: auto;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  border: 1px solid color-mix(in oklab, var(--tone) 30%, var(--color-border));
-  font-size: var(--text-sm);
 }
-.home__code {
+.home__tile-link {
+  color: inherit;
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.home__tile-link:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+.home__tile-code {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid color-mix(in oklab, currentcolor 45%, transparent);
+  border-radius: var(--radius-sm);
   font-family: var(--font-mono);
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 860px) {
-  .home__steps {
+  .home__next {
     grid-template-columns: 1fr;
+  }
+  .home__next-intro {
+    position: static;
+  }
+}
+@media (max-width: 560px) {
+  .home__tiles {
+    grid-template-columns: 1fr;
+  }
+  .home__tile {
+    min-height: 0;
   }
 }
 @media (max-width: 640px) {

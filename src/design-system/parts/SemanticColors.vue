@@ -12,6 +12,7 @@ import { declarations } from '../setup/foundations-css'
 import {
   colorRoles,
   semanticFocus,
+  semanticNav,
   semanticSurfaces,
   semanticText,
   type ColorRole,
@@ -51,6 +52,8 @@ function measure() {
     if (!el) continue
     out[`${t}:text`] = ratio(el, '--color-text', '--color-bg')
     out[`${t}:muted`] = ratio(el, '--color-text-muted', '--color-bg')
+    out[`${t}:nav`] = ratio(el, '--color-text-muted', '--color-nav-bg')
+    out[`${t}:nav-active`] = ratio(el, '--color-primary', '--color-nav-active-bg')
     for (const r of colorRoles) {
       out[`${t}:${r.name}:on`] = ratio(el, r.on, r.fill)
       out[`${t}:${r.name}:text`] = ratio(el, r.text, '--color-bg')
@@ -105,6 +108,34 @@ const tokensOf = (r: ColorRole) => [r.fill, r.hover, r.on, r.text].filter(Boolea
       </div>
       <dl class="semantic__map">
         <template v-for="token in [...semanticSurfaces, ...semanticText]" :key="token">
+          <dt>{{ token }}</dt>
+          <dd>{{ step(t, token) }}</dd>
+        </template>
+      </dl>
+    </div>
+
+    <!-- Navigation -->
+    <div class="semantic__role">
+      <strong>Navigation</strong>
+      <span class="ds-muted">Sidebar background and its active item (hover uses it too).</span>
+    </div>
+    <div v-for="t in THEMES" :key="t" :data-theme="t" class="semantic__cell">
+      <div class="semantic__nav">
+        <span class="semantic__nav-item semantic__nav-item--active">
+          Active
+          <small v-if="ratios[`${t}:nav-active`]" class="semantic__ratio"
+            >{{ ratios[`${t}:nav-active`] }}:1</small
+          >
+        </span>
+        <span class="semantic__nav-item">
+          Item
+          <small v-if="ratios[`${t}:nav`]" class="semantic__ratio"
+            >{{ ratios[`${t}:nav`] }}:1</small
+          >
+        </span>
+      </div>
+      <dl class="semantic__map">
+        <template v-for="token in semanticNav" :key="token">
           <dt>{{ token }}</dt>
           <dd>{{ step(t, token) }}</dd>
         </template>
@@ -227,6 +258,27 @@ const tokensOf = (r: ColorRole) => [r.fill, r.hover, r.on, r.text].filter(Boolea
 .semantic__muted {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+.semantic__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 12rem;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-nav-bg);
+  border: 1px solid var(--color-border);
+}
+.semantic__nav-item {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.semantic__nav-item--active {
+  background: var(--color-nav-active-bg);
+  color: var(--color-primary);
 }
 .semantic__samples {
   display: flex;

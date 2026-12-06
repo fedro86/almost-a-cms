@@ -123,6 +123,7 @@ export const paletteScales = [
 /** Semantic colors (themes.css), grouped by what they are for. */
 export const semanticSurfaces = ['--color-bg', '--color-surface', '--color-border', '--color-shade']
 export const semanticText = ['--color-text', '--color-text-muted']
+export const semanticNav = ['--color-nav-bg', '--color-nav-active-bg']
 export const semanticFocus = '--color-focus-ring'
 
 export interface ColorRole {

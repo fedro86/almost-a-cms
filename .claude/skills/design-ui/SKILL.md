@@ -58,6 +58,24 @@ what changed and why. Common tells of a generated page:
 
 They are legitimate when the request asks for them; otherwise do not spend freedom on them.
 
+### Never in this project
+
+These are banned outright, whatever the request: the owner has rejected them as the signature
+of an LLM-made page. A page here must have an identity, not a template.
+
+- **The tinted card with a colored edge**: one element (card, panel, callout, step, alert box)
+  with a pale tint of a color as its background and a thicker, darker stroke of the same color
+  on one side (top or left). Even one of them, alone, is the signature: do not use it in any
+  variant (top or left edge, 2–6px, rounded or not, with or without a numbered circle).
+- **The three-up card row** built from those cards or from equal cards with a numbered circle,
+  a bold title, a muted sentence and a chip ("Next steps", "Features", "How it works").
+- **A grid of equal feature cards** of any count as the default answer to "show some items".
+
+Instead, take the form from the product's own world: its logo, its objects, its vocabulary
+(almost-a-cms: the tiles of the mark, the stack of layers, the outlined fourth tile that the
+user completes). Before building any repeated block, ask what in the subject it could be, and
+say in the plan why that form belongs to this product and to no other.
+
 ## 3. Build
 
 1. Scaffold each new unit, so mocks and board tabs are wired from the start:

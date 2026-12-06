@@ -12,6 +12,10 @@
   --tint-strength: 8%;
   --color-bg: var(--color-neutral-0);
   --color-surface: var(--color-neutral-50);
+  /* App navigation (sidebar): a step off the page in tinted neutral; the active item in a
+     light primary, so it shows on the gray. */
+  --color-nav-bg: var(--color-neutral-50);
+  --color-nav-active-bg: var(--color-primary-100);
   --color-border: var(--color-neutral-200);
   /* Depth drawn in color (edges, cast shapes): the darkest neutral in both themes. */
   --color-shade: var(--color-neutral-950);
@@ -47,6 +51,8 @@
   --tint-strength: 14%;
   --color-bg: var(--color-neutral-900);
   --color-surface: var(--color-neutral-800);
+  --color-nav-bg: var(--color-neutral-950);
+  --color-nav-active-bg: var(--color-primary-900);
   --color-border: var(--color-neutral-700);
   /* Depth drawn in color (edges, cast shapes): the darkest neutral in both themes. */
   --color-shade: var(--color-neutral-950);
