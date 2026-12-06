@@ -7,7 +7,7 @@
  * towards white and darker ones towards a near-black of the same hue, with chroma easing off
  * at both ends so tints don't turn neon and shades don't turn muddy.
  */
-import { contrast, hexToOklch, oklchToHex, shade } from './color'
+import { contrast, hexToOklch, oklchToHex } from './color'
 
 export type NeutralTint = 'neutral' | 'cool' | 'warm' | 'primary'
 export type Density = 'compact' | 'comfortable' | 'spacious'
@@ -192,14 +192,11 @@ export function neutralTokens(choices: DesignChoices): Tokens {
   return out
 }
 
+export const STATUS_SCALES = ['success', 'warning', 'danger'] as const
+
+/** Status colors get full 50–950 scales too, so text and soft backgrounds have steps to use. */
 export function statusTokens(choices: DesignChoices): Tokens {
-  const out: Tokens = {}
-  for (const name of ['success', 'warning', 'danger'] as const) {
-    const seed = choices[name]
-    out[`--color-${name}-500`] = oklchToHex(hexToOklch(seed))
-    out[`--color-${name}-400`] = shade(seed, 0.1, 0.9)
-  }
-  return out
+  return Object.assign({}, ...STATUS_SCALES.map((name) => scale(name, choices[name])))
 }
 
 /** Secondary and accent colors that sit well with the primary (same lightness, rotated hue). */
@@ -228,6 +225,45 @@ function onColor(fill: string, darkest: string): string {
     ? 'var(--color-neutral-0)'
     : 'var(--color-neutral-950)'
 }
+
+/** Text in a color (outline, soft, ghost, link variants; links) needs more contrast than a fill. */
+const TEXT_TARGET = 5 // AA is 4.5; the margin covers soft (10% tinted) backgrounds.
+
+/** The backgrounds themes.css uses: --color-bg is neutral-0 (light) and neutral-900 (dark). */
+function backgrounds(choices: DesignChoices): Record<ThemeName, string> {
+  const neutral = neutralTokens(choices)
+  return { light: neutral['--color-neutral-0']!, dark: neutral['--color-neutral-900']! }
+}
+
+/**
+ * --color-X-text: the step nearest the fill that reads on the page background, going darker in
+ * the light theme and lighter in the dark one. Falls back to the far end of the scale.
+ */
+function textTokens(
+  name: string,
+  palette: Tokens,
+  choices: DesignChoices,
+  fill: Record<ThemeName, number>,
+) {
+  const bg = backgrounds(choices)
+  const themes = { light: {} as Tokens, dark: {} as Tokens }
+  for (const theme of ['light', 'dark'] as const) {
+    const steps = SCALE_STEPS.filter((s) =>
+      theme === 'light' ? s >= fill[theme] : s <= fill[theme],
+    )
+    if (theme === 'dark') steps.reverse()
+    const step =
+      steps.find((s) => contrast(palette[`--color-${name}-${s}`]!, bg[theme]) >= TEXT_TARGET) ??
+      steps.at(-1)!
+    themes[theme][`--color-${name}-text`] = `var(--color-${name}-${step})`
+  }
+  return themes
+}
+
+const merge = (...all: Record<ThemeName, Tokens>[]) => ({
+  light: Object.assign({}, ...all.map((t) => t.light)) as Tokens,
+  dark: Object.assign({}, ...all.map((t) => t.dark)) as Tokens,
+})
 
 function labelTokens(
   name: string,
@@ -309,16 +345,34 @@ export function generate(groups: Iterable<ChoiceGroup>, choices: DesignChoices):
       case 'secondary':
       case 'accent': {
         const palette = scale(group, choices[group])
-        add(palette, labelTokens(group, palette, choices, BRAND_FILL))
+        add(
+          palette,
+          merge(
+            labelTokens(group, palette, choices, BRAND_FILL),
+            textTokens(group, palette, choices, BRAND_FILL),
+          ),
+        )
         break
       }
-      case 'neutral':
+      case 'neutral': {
         add(neutralTokens(choices))
+        // The page background changed: the text steps of every color may need to move.
+        for (const name of [...BRAND_SCALES, ...STATUS_SCALES]) {
+          const fill = (BRAND_SCALES as readonly string[]).includes(name) ? BRAND_FILL : STATUS_FILL
+          add({}, textTokens(name, scale(name, choices[name]), choices, fill))
+        }
         break
+      }
       case 'status': {
         const tokens = statusTokens(choices)
-        for (const name of ['success', 'warning', 'danger']) {
-          add(tokens, labelTokens(name, tokens, choices, STATUS_FILL))
+        for (const name of STATUS_SCALES) {
+          add(
+            tokens,
+            merge(
+              labelTokens(name, tokens, choices, STATUS_FILL),
+              textTokens(name, tokens, choices, STATUS_FILL),
+            ),
+          )
         }
         break
       }

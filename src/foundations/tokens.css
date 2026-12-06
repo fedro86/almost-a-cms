@@ -55,13 +55,42 @@
   --color-neutral-800: #29292b;
   --color-neutral-900: #18181a;
   --color-neutral-950: #0b0b0d;
-  /* Status */
-  --color-success-400: #4ade80;
+  /* Success: the chosen color is 500 */
+  --color-success-50: #e4f4e6;
+  --color-success-100: #cbecd0;
+  --color-success-200: #a0ddaa;
+  --color-success-300: #6fcb83;
+  --color-success-400: #40b661;
   --color-success-500: #16a34a;
-  --color-warning-400: #fbbf24;
+  --color-success-600: #008a3b;
+  --color-success-700: #006f2e;
+  --color-success-800: #005521;
+  --color-success-900: #003b15;
+  --color-success-950: #002b0d;
+  /* Warning: the chosen color is 500 */
+  --color-warning-50: #fcece0;
+  --color-warning-100: #fdddc6;
+  --color-warning-200: #fcc398;
+  --color-warning-300: #f6a564;
+  --color-warning-400: #e98a35;
   --color-warning-500: #d97706;
-  --color-danger-400: #f87171;
+  --color-warning-600: #b86300;
+  --color-warning-700: #934e00;
+  --color-warning-800: #703a00;
+  --color-warning-900: #4d2600;
+  --color-warning-950: #381a00;
+  /* Danger: the chosen color is 500 */
+  --color-danger-50: #ffe7e4;
+  --color-danger-100: #ffd3cd;
+  --color-danger-200: #ffada2;
+  --color-danger-300: #ff7c70;
+  --color-danger-400: #f24b43;
   --color-danger-500: #dc2626;
+  --color-danger-600: #c10c16;
+  --color-danger-700: #9f000c;
+  --color-danger-800: #7d0007;
+  --color-danger-900: #5a0003;
+  --color-danger-950: #450002;
 
   /* Spacing (4px scale) */
   --space-1: 0.25rem;

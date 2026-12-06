@@ -20,6 +20,12 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { fg: '--color-on-primary', bg: '--color-primary', min: 4.5, why: 'primary button label' },
   { fg: '--color-on-secondary', bg: '--color-secondary', min: 4.5, why: 'secondary button label' },
   { fg: '--color-on-accent', bg: '--color-accent', min: 4.5, why: 'accent button label' },
+  ...(['primary', 'secondary', 'accent', 'success', 'warning', 'danger'] as const).map((name) => ({
+    fg: `--color-${name}-text`,
+    bg: '--color-bg',
+    min: 4.5,
+    why: `${name} text (outline, soft, ghost, link)`,
+  })),
   { fg: '--color-on-success', bg: '--color-success', min: 4.5, why: 'success button label' },
   { fg: '--color-on-warning', bg: '--color-warning', min: 4.5, why: 'warning button label' },
   { fg: '--color-on-danger', bg: '--color-danger', min: 4.5, why: 'danger button label' },

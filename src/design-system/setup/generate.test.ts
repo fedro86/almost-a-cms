@@ -62,9 +62,9 @@ describe('generate', () => {
     })
   })
 
-  it('reproduces the current palettes, spacing, radius and shadows from those choices', () => {
+  it('reproduces the current palettes, labels, text colors, spacing, radius and shadows', () => {
     const { tokens, themes } = generate(
-      ['primary', 'secondary', 'accent', 'neutral', 'density', 'radius', 'shadows'],
+      ['primary', 'secondary', 'accent', 'neutral', 'status', 'density', 'radius', 'shadows'],
       defaults,
     )
     for (const [name, value] of Object.entries(tokens)) expect(value, name).toBe(declared[name])
