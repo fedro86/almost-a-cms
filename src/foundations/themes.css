@@ -21,7 +21,7 @@
   --color-on-secondary: var(--color-neutral-0);
   --color-accent: var(--color-accent-500);
   --color-accent-hover: var(--color-accent-600);
-  --color-on-accent: var(--color-neutral-950);
+  --color-on-accent: var(--color-neutral-0);
   --color-success: var(--color-success-500);
   --color-warning: var(--color-warning-500);
   --color-danger: var(--color-danger-500);

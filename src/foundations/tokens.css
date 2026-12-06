@@ -7,41 +7,41 @@
 :root {
   /* Palette (raw): full 50–950 scales, generated in OKLCH by the board's Setup tab. */
   /* Primary: the chosen color is 500 */
-  --color-primary-50: #e7ebff;
-  --color-primary-100: #d2d9ff;
-  --color-primary-200: #acb7ff;
-  --color-primary-300: #8691ff;
-  --color-primary-400: #6466fc;
-  --color-primary-500: #4f46e5;
-  --color-primary-600: #4337cc;
-  --color-primary-700: #362aac;
-  --color-primary-800: #2a208a;
-  --color-primary-900: #1d1569;
-  --color-primary-950: #161053;
+  --color-primary-50: #e0ebfc;
+  --color-primary-100: #c2d7fa;
+  --color-primary-200: #8fb3f0;
+  --color-primary-300: #588be1;
+  --color-primary-400: #2962c7;
+  --color-primary-500: #0042aa;
+  --color-primary-600: #003996;
+  --color-primary-700: #003080;
+  --color-primary-800: #00266b;
+  --color-primary-900: #001d54;
+  --color-primary-950: #021844;
   /* Secondary: the chosen color is 500 */
-  --color-secondary-50: #e3eef3;
-  --color-secondary-100: #c9e0e9;
-  --color-secondary-200: #9bc6d7;
-  --color-secondary-300: #68aac1;
-  --color-secondary-400: #3a8ca7;
-  --color-secondary-500: #0e7490;
-  --color-secondary-600: #00637d;
-  --color-secondary-700: #005167;
-  --color-secondary-800: #004051;
-  --color-secondary-900: #002e3c;
-  --color-secondary-950: #00232e;
+  --color-secondary-50: #fae4e3;
+  --color-secondary-100: #f4cac8;
+  --color-secondary-200: #e49c9a;
+  --color-secondary-300: #ce6a6b;
+  --color-secondary-400: #ae3a42;
+  --color-secondary-500: #8f0e24;
+  --color-secondary-600: #80031d;
+  --color-secondary-700: #6d0117;
+  --color-secondary-800: #590412;
+  --color-secondary-900: #46040d;
+  --color-secondary-950: #39050b;
   /* Accent: the chosen color is 500 */
-  --color-accent-50: #fdf0e1;
-  --color-accent-100: #ffe6ca;
-  --color-accent-200: #ffd5a4;
-  --color-accent-300: #ffc176;
-  --color-accent-400: #ffab38;
-  --color-accent-500: #f59e0b;
-  --color-accent-600: #ce8300;
-  --color-accent-700: #a26700;
-  --color-accent-800: #794b00;
-  --color-accent-900: #503000;
-  --color-accent-950: #382000;
+  --color-accent-50: #e3ede1;
+  --color-accent-100: #c8ddc4;
+  --color-accent-200: #98be91;
+  --color-accent-300: #669d5c;
+  --color-accent-400: #397a2d;
+  --color-accent-500: #135d00;
+  --color-accent-600: #0f5100;
+  --color-accent-700: #0b4500;
+  --color-accent-800: #073800;
+  --color-accent-900: #062b01;
+  --color-accent-950: #062302;
   /* Neutral: tinted grays, 950 is a rich black rather than #000 */
   --color-neutral-0: #ffffff;
   --color-neutral-50: #fafafc;
