@@ -6,8 +6,6 @@ import AppNav from '@/patterns/AppNav.vue'
 import { mockSearchCorpus, mockNavItems } from '../mocks/patterns'
 import UserMenu from '@/patterns/UserMenu.vue'
 import { mockUser, mockUserActions } from '../mocks/patterns'
-import AppFooter from '@/patterns/AppFooter.vue'
-import { mockAppFooter } from '../mocks/patterns'
 // @scaffold:imports
 
 const query = ref('')
@@ -122,17 +120,6 @@ function onAction() {
           :show-name="false"
           @select="(id) => log.unshift(`select(&quot;${id}&quot;)`)"
         />
-      </div>
-    </section>
-    <section class="ds-section">
-      <h2>AppFooter</h2>
-      <p class="ds-muted">
-        The logo's four segments as a strip, the mark, a status pill and optional links (plain
-        hrefs). Full: status, note and links. Minimal: the brand alone.
-      </p>
-      <div class="ds-stack">
-        <AppFooter v-bind="mockAppFooter" />
-        <AppFooter />
       </div>
     </section>
     <!-- @scaffold:sections -->

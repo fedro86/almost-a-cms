@@ -57,7 +57,13 @@ const items = computed<DropdownMenuItem[][]>(() => [
       class="user-menu__trigger"
       :aria-label="`Account: ${user.name}`"
     >
-      <UAvatar :src="user.avatar" :alt="user.name" size="sm" />
+      <!-- A solid brand circle; the initials use the label color picked for contrast. -->
+      <UAvatar
+        :src="user.avatar"
+        :alt="user.name"
+        size="sm"
+        :ui="{ root: 'bg-primary', fallback: 'text-on-primary' }"
+      />
       <span v-if="showName" class="user-menu__name">{{ user.name }}</span>
       <UIcon name="i-lucide-chevrons-up-down" class="user-menu__chevron" />
     </UButton>

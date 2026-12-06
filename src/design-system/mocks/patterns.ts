@@ -27,12 +27,3 @@ export const mockUserActions: UserMenuAction[][] = [
   ],
   [{ id: 'sign-out', label: 'Sign out', icon: 'i-lucide-log-out', danger: true }],
 ]
-
-export const mockAppFooter = {
-  status: 'Demo data',
-  note: 'A local stub API and an in-memory store, no backend yet.',
-  links: [
-    { label: 'Docs', href: '#docs' },
-    { label: 'Changelog', href: '#changelog' },
-  ],
-}

@@ -33,8 +33,18 @@ defineSlots<{
         </UDashboardNavbar>
       </template>
       <template #body><slot /></template>
-      <!-- The footer slot is full-bleed: its content (e.g. AppFooter) draws its own edge. -->
-      <template v-if="$slots.footer" #footer><slot name="footer" /></template>
+      <template v-if="$slots.footer" #footer>
+        <div class="app-shell__footer"><slot name="footer" /></div>
+      </template>
     </UDashboardPanel>
   </UDashboardGroup>
 </template>
+
+<style scoped>
+.app-shell__footer {
+  padding: var(--space-3) var(--space-6);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+</style>
