@@ -16,7 +16,7 @@ This is the first step of the project; the plan is to share it later as an open-
 | - | ----- | ------ | ---------------- |
 | 1 | **Foundations** | `src/foundations/` | Design tokens as CSS custom properties: color palette, semantic colors, typography, spacing, radii, shadows, z-index, breakpoints, light/dark themes. No logic. |
 | 2 | **Components** | `src/components/` | Nuxt UI (`UButton`, `UInput`, ...) is used directly in every layer; this folder holds only our own components, for what Nuxt UI lacks. |
-| 3 | **Patterns** | `src/patterns/` | Composed UX blocks: `SearchBar`, `EmptyState`, `AppNav`, `UserMenu`. |
+| 3 | **Patterns** | `src/patterns/` | Composed UX blocks: `SearchBar`, `EmptyState`, `AppNav`, `UserMenu`, `ContentMosaic`, `ThemePicker`. |
 | 4 | **Layouts** | `src/layouts/` | Page skeletons built only with `<slot>`: `AppShellLayout` (on Nuxt UI's dashboard components), `AuthLayout`. |
 | 5 | **Views** | `src/views/` | Routed screens that wire real data: `ShellView` (parent: header, nav, theme) with `DashboardView` and `SettingsView` as children. |
 
@@ -31,7 +31,7 @@ src/
 ├── router.test.ts          # board present in dev routes, absent in prod routes
 ├── __tests__/              # guard tests: board sync, contrast, agent docs
 ├── foundations/            # tokens.css, typography.css, themes.css, nuxt-ui.css (bridge)
-├── components/             # our own components, for what Nuxt UI lacks (AppLogo, LayerStack)
+├── components/             # our own components, for what Nuxt UI lacks (AppLogo, LayerStack, ContentTile)
 ├── patterns/               # SearchBar.vue, EmptyState.vue, AppNav.vue
 ├── layouts/                # AppShellLayout.vue, AuthLayout.vue
 ├── views/                  # ShellView.vue, DashboardView.vue, SettingsView.vue

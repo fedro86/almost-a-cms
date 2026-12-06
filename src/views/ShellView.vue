@@ -21,7 +21,7 @@ const settings = useSettingsStore()
 const toast = useToast()
 
 // Demo account: the template has no authentication; wire your own session here.
-const user = computed(() => ({ name: settings.displayName, email: 'ada@example.com' }))
+const user = computed(() => ({ name: settings.displayName, email: settings.email }))
 const userActions: UserMenuAction[][] = [
   [
     { id: 'settings', label: 'Settings', icon: 'i-lucide-settings' },

@@ -24,13 +24,14 @@ export const viewPreviews = [
   {
     name: 'DashboardView',
     path: '/dashboard',
-    description: 'SearchBar + EmptyState + UBadge inside ShellView, fed by the stub items API.',
+    description:
+      'Content overview: ContentMosaic filtering a UTable of pages (ContentTile status, last edit), SearchBar and EmptyState, fed by the stub items API.',
   },
   {
     name: 'SettingsView',
     path: '/settings',
     description:
-      'UFormField + UInput + USwitch + UButton inside ShellView, fed by the settings store.',
+      'Profile (live UAvatar, UFormField + UInput, save or discard), Appearance (ThemePicker on useTheme) and Notifications (USwitch with descriptions), fed by the settings store.',
   },
   // @scaffold:views (keep this marker: `npm run new -- view` adds entries above it)
 ]

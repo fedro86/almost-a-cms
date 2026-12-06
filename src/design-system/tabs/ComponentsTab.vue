@@ -16,6 +16,8 @@ import {
 import AppLogo from '@/components/AppLogo.vue'
 import { appLogoSizes, mockLayers, mockAvatars, mockDropdownItems } from '../mocks/components'
 import LayerStack from '@/components/LayerStack.vue'
+import ContentTile from '@/components/ContentTile.vue'
+import { contentTileSizes, contentTileStates } from '../mocks/components'
 // @scaffold:imports
 
 const clicks = ref(0)
@@ -171,11 +173,32 @@ const on = ref(true)
         <LayerStack :layers="mockLayers.slice(0, 3)" :animated="false" />
       </div>
     </section>
+    <section class="ds-section">
+      <h2>ContentTile</h2>
+      <p class="ds-muted">
+        One tile of the mark, standing for one piece of content. Decorative (aria-hidden): say the
+        state in words next to it. Sizes <code>sm</code>, <code>md</code>, <code>lg</code> and
+        <code>fill</code> (square, as wide as its box).
+      </p>
+      <div class="ds-stack">
+        <div v-for="size in contentTileSizes" :key="size" class="ds-row">
+          <span v-for="t in contentTileStates" :key="t.state" class="components-tab__tile">
+            <ContentTile :state="t.state" :size="size" />
+            <small class="ds-muted">{{ size }} · {{ t.meaning }}</small>
+          </span>
+        </div>
+      </div>
+    </section>
     <!-- @scaffold:sections -->
   </div>
 </template>
 
 <style scoped>
+.components-tab__tile {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
 .components-tab__label {
   min-width: 6rem;
 }

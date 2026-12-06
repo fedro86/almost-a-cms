@@ -6,11 +6,19 @@ import AppNav from '@/patterns/AppNav.vue'
 import { mockSearchCorpus, mockNavItems } from '../mocks/patterns'
 import UserMenu from '@/patterns/UserMenu.vue'
 import { mockUser, mockUserActions } from '../mocks/patterns'
+import ContentMosaic from '@/patterns/ContentMosaic.vue'
+import { mockMosaicItems } from '../mocks/patterns'
+import type { MosaicStatus } from '@/patterns/ContentMosaic.vue'
+import ThemePicker from '@/patterns/ThemePicker.vue'
+import { mockThemeChoices } from '../mocks/patterns'
+import type { ThemeChoice } from '@/patterns/ThemePicker.vue'
 // @scaffold:imports
 
 const query = ref('')
 const submitted = ref('')
 const log = ref<string[]>([])
+const mosaicFilter = ref<MosaicStatus | null>(null)
+const themeChoice = ref<ThemeChoice>('light')
 const activeNav = ref(mockNavItems[0]?.id ?? '')
 const navItems = computed(() =>
   mockNavItems.map((item) => ({ ...item, active: item.id === activeNav.value })),
@@ -120,6 +128,42 @@ function onAction() {
           :actions="mockUserActions"
           show-name
           @select="(id) => log.unshift(`select(&quot;${id}&quot;)`)"
+        />
+      </div>
+    </section>
+    <section class="ds-section">
+      <h2>ContentMosaic</h2>
+      <p class="ds-muted">
+        Every piece of content as a tile of the mark (live, then draft, then archived), in rows of
+        six. Pointing at a tile names it; the legend counts each status and filters by it
+        (<code>v-model:filter</code>, now <code>{{ mosaicFilter ?? 'null' }}</code>; other tiles
+        dim). Choosing a tile emits <code>open(id)</code>. Second: filtered on drafts. Third: empty.
+      </p>
+      <div class="ds-stack">
+        <ContentMosaic
+          v-model:filter="mosaicFilter"
+          :items="mockMosaicItems"
+          @open="(id) => log.unshift(`open(&quot;${id}&quot;)`)"
+        />
+        <ContentMosaic :items="mockMosaicItems" filter="draft" />
+        <ContentMosaic :items="[]" />
+      </div>
+    </section>
+    <section class="ds-section">
+      <h2>ThemePicker</h2>
+      <p class="ds-muted">
+        Light or dark, chosen by looking: each option is a miniature of the app painted with that
+        theme's tokens (<code>data-theme</code> on the miniature), whatever the board's theme. A
+        native radio group (arrows, Space). <code>v-model</code>, now
+        <code>{{ themeChoice }}</code>. Then each value selected.
+      </p>
+      <div class="ds-stack">
+        <ThemePicker v-model="themeChoice" name="ds-theme" />
+        <ThemePicker
+          v-for="choice in mockThemeChoices"
+          :key="choice"
+          :model-value="choice"
+          :name="`ds-theme-${choice}`"
         />
       </div>
     </section>
