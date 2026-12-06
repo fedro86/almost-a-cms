@@ -105,8 +105,9 @@ function onAction() {
       <h2>UserMenu</h2>
       <p class="ds-muted">
         Avatar button (initials without a picture) opening the account menu: name and email, then
-        grouped actions, destructive ones in the error color. Emits <code>select(id)</code>. Second
-        copy: avatar only, as on small screens.
+        grouped actions, destructive ones in the error color. Emits <code>select(id)</code>. First:
+        avatar only, for top bars. Second: <code>show-name</code>, name and switcher chevron, for an
+        account block in a sidebar.
       </p>
       <div class="ds-row">
         <UserMenu
@@ -117,7 +118,7 @@ function onAction() {
         <UserMenu
           :user="{ ...mockUser, name: 'Grace Hopper' }"
           :actions="mockUserActions"
-          :show-name="false"
+          show-name
           @select="(id) => log.unshift(`select(&quot;${id}&quot;)`)"
         />
       </div>

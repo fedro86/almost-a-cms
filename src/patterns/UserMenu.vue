@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * PATTERN (layer 3) — the signed-in user and their menu: an avatar button that opens a
+ * PATTERN (layer 3) — the signed-in user and their menu: an avatar button (as in most top bars)
+ * that opens a
  * UDropdownMenu with the user's name and email on top, then the given actions in groups.
  * Pure: the user and the actions come in as props, the chosen action goes out as `select`.
  * Showcased in src/design-system/tabs/PatternsTab.vue.
@@ -28,10 +29,13 @@ const props = withDefaults(
     user: MenuUser
     /** Groups of actions, separated in the menu. */
     actions: UserMenuAction[][]
-    /** Show the name next to the avatar (hidden on small screens either way). */
+    /**
+     * Show the name and a switcher chevron next to the avatar: for an account block in a
+     * sidebar. Top bars show the avatar alone (the name is at the top of the menu).
+     */
     showName?: boolean
   }>(),
-  { showName: true },
+  { showName: false },
 )
 
 const emit = defineEmits<{ select: [id: string] }>()
@@ -65,7 +69,7 @@ const items = computed<DropdownMenuItem[][]>(() => [
         :ui="{ root: 'bg-primary', fallback: 'text-on-primary' }"
       />
       <span v-if="showName" class="user-menu__name">{{ user.name }}</span>
-      <UIcon name="i-lucide-chevrons-up-down" class="user-menu__chevron" />
+      <UIcon v-if="showName" name="i-lucide-chevrons-up-down" class="user-menu__chevron" />
     </UButton>
 
     <template #account-label>

@@ -15,16 +15,18 @@ const menuItems = (wrapper: ReturnType<typeof mount>) =>
   (wrapper.findComponent(UDropdownMenu).props() as { items: DropdownMenuItem[][] }).items
 
 describe('UserMenu', () => {
-  it('shows the user on the trigger, initials without a picture', () => {
+  it('shows only the avatar by default, initials without a picture', () => {
     const wrapper = mount(UserMenu, { props: { user, actions } })
     expect(wrapper.get('button').attributes('aria-label')).toBe('Account: Ada Lovelace')
-    expect(wrapper.text()).toContain('Ada Lovelace')
     expect(wrapper.text()).toContain('AL')
+    expect(wrapper.find('.user-menu__name').exists()).toBe(false)
+    expect(wrapper.find('.user-menu__chevron').exists()).toBe(false)
   })
 
-  it('can hide the name and keep only the avatar', () => {
-    const wrapper = mount(UserMenu, { props: { user, actions, showName: false } })
-    expect(wrapper.find('.user-menu__name').exists()).toBe(false)
+  it('can show the name and the switcher chevron, for a sidebar', () => {
+    const wrapper = mount(UserMenu, { props: { user, actions, showName: true } })
+    expect(wrapper.get('.user-menu__name').text()).toBe('Ada Lovelace')
+    expect(wrapper.find('.user-menu__chevron').exists()).toBe(true)
   })
 
   it('puts the account on top, then the action groups', () => {
