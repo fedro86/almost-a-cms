@@ -98,10 +98,10 @@ Requires Node 22, 24 or ≥ 26 (see `.nvmrc`); dependency-cruiser does not run o
 ## Start a new project
 
 1. On GitHub, **Use this template**, then clone the new repository.
-2. In Claude Code, run **`/init-design`**. It asks only for the package manager (npm, pnpm, yarn, bun) and the project name, sets them up (`scripts/init-project.mjs`), and opens the board's Setup tab, where you choose the look.
+2. In Claude Code, run **`/init-design`**. It asks only for the package manager (npm, pnpm, yarn, bun), the project name and the components (our own, or [Nuxt UI](https://ui.nuxt.com) themed from the same tokens, with the `nuxt-ui` and `context7` MCP servers for agents), sets them up (`scripts/init-project.mjs`), and opens the board's Setup tab, where you choose the look.
 3. Later, adjust with **`/modify-design <what to change>`**, or reopen the Setup tab.
 
-Without Claude Code: `node scripts/init-project.mjs --name my-app --pm pnpm`, then `pnpm run dev` and open `/design-system?tab=setup`.
+Without Claude Code: `node scripts/init-project.mjs --name my-app --pm pnpm --ui nuxt-ui`, then `pnpm run dev` and open `/design-system?tab=setup`.
 
 ## Harness for agents
 

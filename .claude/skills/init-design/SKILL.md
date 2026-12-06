@@ -1,6 +1,6 @@
 ---
 name: init-design
-description: One-time setup of a project created from the almost-a-cms template. Asks only for the package manager and the project name in the terminal, prepares the project, then opens the board's Setup page where the user picks fonts, colors, scale, radius, density and shadows visually. Use when the user runs /init-design or asks to set up or start the design of a new project from this template.
+description: One-time setup of a project created from the almost-a-cms template. Asks only for the package manager, the project name and the component library (own components or Nuxt UI) in the terminal, prepares the project, then opens the board's Setup page where the user picks fonts, colors, scale, radius, density and shadows visually. Use when the user runs /init-design or asks to set up or start the design of a new project from this template.
 disable-model-invocation: true
 ---
 
@@ -19,22 +19,29 @@ made in the Setup page, never in the terminal.** Don't ask about them, don't sug
 
 ## 2. Ask (the only terminal questions)
 
-Ask both in one AskUserQuestion call:
+Ask all three in one AskUserQuestion call:
 
 1. **Package manager**: npm (Recommended, already set up), pnpm, yarn, bun.
 2. **Project name**: the folder name, as a lowercase package name (Recommended), or keep
    `almost-a-cms`. The user can type another one under "Other".
+3. **Components**: our own components (plain CSS on the tokens), or **Nuxt UI** (125+
+   accessible components on Tailwind CSS v4, themed from the same tokens, with the `nuxt-ui`
+   and `context7` MCP servers for up-to-date docs). This is structural, not visual: it can only
+   be chosen now.
 
 ## 3. Prepare
 
 Run, with the answers:
 
 ```sh
-node scripts/init-project.mjs --name <name> --pm <pm>
+node scripts/init-project.mjs --name <name> --pm <pm> --ui <none|nuxt-ui>
 ```
 
 - It sets `package.json` name and the page `<title>`. For pnpm, yarn or bun it rewrites the
   commands in scripts, docs, the git hook and CI, removes `package-lock.json` and installs.
+- With `--ui nuxt-ui` it rebuilds `src/components/` on Nuxt UI, adds the token bridge
+  (`src/foundations/nuxt-ui.css`), the MCP configs (`.mcp.json`, `.cursor/mcp.json`) and the
+  Nuxt UI section of `CLAUDE.md` / `AGENTS.md`. Either way it removes `templates/`.
 - If it says the package manager is not installed, show the user its install hint and stop.
 - For npm, if `node_modules/` is missing, run `npm install`.
 - Node must match `.nvmrc` (dependency-cruiser refuses Node 25). If `node -v` is 25, tell the user.
@@ -67,5 +74,8 @@ Then end your turn and wait. Don't poll the files.
 3. Show `git status --short` and `git diff --stat`, summarize what changed in
    `src/foundations/`, and offer to commit. Commit only if they say yes. Leave the dev server
    running unless they ask you to stop it.
-4. Mention `/modify-design` for later adjustments and `<pm> run new -- <kind> <Name>` for new
+4. With Nuxt UI: tell the user that Claude Code asks to approve the project's MCP servers
+   (`nuxt-ui`, `context7`) the next time it starts in this folder, and that a restart is needed
+   for this session to use them.
+5. Mention `/modify-design` for later adjustments and `<pm> run new -- <kind> <Name>` for new
    components.

@@ -23,6 +23,10 @@ Follow `CLAUDE.md`. In short:
   (`board-sync.test.ts` fails otherwise).
 - Edit a component's CSS only when the request is about that component alone ("only buttons
   rounder"): add a semantic token for it rather than a literal value.
+- With Nuxt UI (`@nuxt/ui` in `package.json`): the components follow the tokens through
+  `src/foundations/nuxt-ui.css`, so change tokens, not that mapping. For anything about a
+  `U*` component or a Tailwind utility, look it up first with the `nuxt-ui` or `context7` MCP
+  server (see `CLAUDE.md` > Component library), not from memory.
 - Text must stay readable: `src/__tests__/contrast.test.ts` checks the pairs in
   `src/design-system/setup/contrast.ts` (AA) in both themes.
 
