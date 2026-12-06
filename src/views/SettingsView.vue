@@ -5,9 +5,6 @@
  */
 import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
-import BaseButton from '@/components/BaseButton.vue'
-import BaseInput from '@/components/BaseInput.vue'
-import BaseBadge from '@/components/BaseBadge.vue'
 import { useSettingsStore } from '@/stores/settings'
 
 const settings = useSettingsStore()
@@ -27,24 +24,23 @@ function save() {
   <section>
     <h1>Settings</h1>
     <form class="settings-form" @submit.prevent="save">
-      <BaseInput
-        v-model="draftName"
+      <UFormField
         label="Display name"
         :error="draftName.trim() ? undefined : 'Display name is required'"
-        @update:model-value="saved = false"
-      />
+      >
+        <UInput v-model="draftName" class="w-full" @update:model-value="saved = false" />
+      </UFormField>
       <div class="settings-row">
         <span>Email notifications</span>
-        <BaseBadge :tone="emailNotifications ? 'success' : 'neutral'">
-          {{ emailNotifications ? 'on' : 'off' }}
-        </BaseBadge>
-        <BaseButton variant="ghost" size="sm" @click="settings.toggleEmailNotifications()">
-          Toggle
-        </BaseButton>
+        <USwitch
+          :model-value="emailNotifications"
+          :label="emailNotifications ? 'On' : 'Off'"
+          @update:model-value="settings.toggleEmailNotifications()"
+        />
       </div>
       <div class="settings-row">
-        <BaseButton type="submit" :disabled="!draftName.trim()">Save</BaseButton>
-        <BaseBadge v-if="saved" tone="success">Saved as {{ displayName }}</BaseBadge>
+        <UButton type="submit" :disabled="!draftName.trim()">Save</UButton>
+        <UBadge v-if="saved" color="success" variant="soft">Saved as {{ displayName }}</UBadge>
       </div>
     </form>
   </section>

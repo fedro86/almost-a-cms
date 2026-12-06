@@ -6,14 +6,13 @@
 import { onMounted, ref } from 'vue'
 import SearchBar from '@/patterns/SearchBar.vue'
 import EmptyState from '@/patterns/EmptyState.vue'
-import BaseBadge, { type BadgeTone } from '@/components/BaseBadge.vue'
 import { fetchItems, type Item, type ItemStatus } from '@/services/itemsApi'
 
 const query = ref('')
 const items = ref<Item[]>([])
 const loading = ref(false)
 
-const toneByStatus: Record<ItemStatus, BadgeTone> = {
+const colorByStatus: Record<ItemStatus, 'warning' | 'success' | 'neutral'> = {
   draft: 'warning',
   published: 'success',
   archived: 'neutral',
@@ -45,7 +44,7 @@ onMounted(() => load())
     <ul v-else-if="items.length" class="view-list">
       <li v-for="item in items" :key="item.id">
         <span>{{ item.title }}</span>
-        <BaseBadge :tone="toneByStatus[item.status]">{{ item.status }}</BaseBadge>
+        <UBadge :color="colorByStatus[item.status]" variant="soft">{{ item.status }}</UBadge>
       </li>
     </ul>
     <EmptyState

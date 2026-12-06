@@ -10,6 +10,15 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
 
+/* Label colors as Tailwind utilities (text-on-accent, ...), used by the solid buttons and badges
+   in vite.config.ts. `inline` makes the utilities read our themed tokens directly. */
+@theme inline {
+  --color-on-primary: var(--color-on-primary);
+  --color-on-secondary: var(--color-on-secondary);
+  --color-on-accent: var(--color-on-accent);
+  --color-on-danger: var(--color-on-danger);
+}
+
 /* [data-theme] too: themed sub-trees (board previews) re-resolve the mapping. */
 :root,
 [data-theme] {

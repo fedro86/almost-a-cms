@@ -9,7 +9,6 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppShellLayout from '@/layouts/AppShellLayout.vue'
 import AppNav, { type NavItem } from '@/patterns/AppNav.vue'
-import BaseButton from '@/components/BaseButton.vue'
 import { useTheme } from '@/composables/useTheme'
 
 const route = useRoute()
@@ -41,7 +40,9 @@ function navigate(id: string) {
     <template #header>
       <div class="shell-header">
         <strong>almost-a-cms</strong>
-        <BaseButton variant="outline" size="sm" @click="toggleTheme">Theme: {{ theme }}</BaseButton>
+        <UButton color="neutral" variant="outline" size="sm" @click="toggleTheme">
+          Theme: {{ theme }}
+        </UButton>
       </div>
     </template>
 

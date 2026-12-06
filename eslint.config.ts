@@ -64,7 +64,13 @@ export default withVueTs(
     name: 'app/files-to-lint',
     files: ['**/*.{ts,mts,tsx,vue}'],
   },
-  globalIgnores(['**/dist/**', '**/coverage/**', '**/node_modules/**']),
+  globalIgnores([
+    '**/dist/**',
+    '**/coverage/**',
+    '**/node_modules/**',
+    'auto-imports.d.ts',
+    'components.d.ts',
+  ]),
   pluginVue.configs['flat/recommended'],
   vueTsConfigs.recommended,
   {
@@ -86,7 +92,7 @@ export default withVueTs(
   },
   {
     name: 'app/token-classes',
-    files: ['src/**/*.vue', 'templates/**/*.vue'],
+    files: ['src/**/*.vue'],
     rules: { 'vue/no-restricted-class': ['error', ...restrictedClasses] },
   },
   skipFormatting,

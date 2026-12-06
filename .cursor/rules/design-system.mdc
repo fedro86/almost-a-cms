@@ -12,7 +12,7 @@ Source of truth: `CLAUDE.md` at the repo root. Keep this file aligned with it; i
 
 1. Respect the 5-layer hierarchy: `foundations` -> `components` -> `patterns` -> `layouts` -> `views`.
 2. Never import global stores or API services inside `components/`, `patterns/` or `layouts/`: use only `props` and `emit`.
-3. Whenever you create or change a token, a base component, a pattern, a layout or a view, update the matching tab in `src/design-system/tabs/`, showing all main variants and states with mock data from `src/design-system/mocks/`.
+3. Whenever you create or change a token, a component, a pattern, a layout or a view, update the matching tab in `src/design-system/tabs/`, showing all main variants and states with mock data from `src/design-system/mocks/`.
 
 ## In short
 

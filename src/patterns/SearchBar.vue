@@ -1,11 +1,8 @@
 <script setup lang="ts">
 /**
- * PATTERN (layer 3) — composes components; props + emit only.
+ * PATTERN (layer 3) — composes Nuxt UI components; props + emit only.
  * Showcased in src/design-system/tabs/PatternsTab.vue.
  */
-import BaseButton from '@/components/BaseButton.vue'
-import BaseInput from '@/components/BaseInput.vue'
-
 withDefaults(defineProps<{ placeholder?: string; disabled?: boolean }>(), {
   placeholder: 'Search…',
   disabled: false,
@@ -22,15 +19,17 @@ function clear() {
 
 <template>
   <form class="search-bar" role="search" @submit.prevent="emit('search', query.trim())">
-    <BaseInput
+    <UInput
       v-model="query"
       class="search-bar__input"
       type="search"
       :placeholder="placeholder"
       :disabled="disabled"
     />
-    <BaseButton type="submit" :disabled="disabled">Search</BaseButton>
-    <BaseButton v-if="query" variant="ghost" :disabled="disabled" @click="clear">Clear</BaseButton>
+    <UButton type="submit" :disabled="disabled">Search</UButton>
+    <UButton v-if="query" color="neutral" variant="ghost" :disabled="disabled" @click="clear">
+      Clear
+    </UButton>
   </form>
 </template>
 

@@ -2,7 +2,7 @@
 
 A design system maintained by agents.
 
-almost-a-cms is a Vue 3 + Vite + TypeScript codebase where UI code is split into **five layers**
+almost-a-cms is an opinionated Vue 3 + Vite + TypeScript + [Nuxt UI](https://ui.nuxt.com) codebase where UI code is split into **five layers**
 with dependencies that point one way only. A dev-only **`/design-system` board** renders every
 layer from the real code, with static mocks, so humans and agents can see the whole system at a
 glance without keeping Figma files in sync by hand. The layer rules are written down for agents
@@ -15,7 +15,7 @@ This is the first step of the project; the plan is to share it later as an open-
 | # | Layer | Folder | What lives there |
 | - | ----- | ------ | ---------------- |
 | 1 | **Foundations** | `src/foundations/` | Design tokens as CSS custom properties: color palette, semantic colors, typography, spacing, radii, shadows, z-index, breakpoints, light/dark themes. No logic. |
-| 2 | **Components** | `src/components/` | Atomic, presentational UI: `BaseButton`, `BaseBadge`, `BaseInput`. |
+| 2 | **Components** | `src/components/` | Nuxt UI (`UButton`, `UInput`, ...) is used directly in every layer; this folder holds only our own components, for what Nuxt UI lacks. |
 | 3 | **Patterns** | `src/patterns/` | Composed UX blocks: `SearchBar`, `EmptyState`, `AppNav`. |
 | 4 | **Layouts** | `src/layouts/` | Page skeletons built only with `<slot>`: `AppShellLayout`, `AuthLayout`. |
 | 5 | **Views** | `src/views/` | Routed screens that wire real data: `ShellView` (parent: header, nav, theme) with `DashboardView` and `SettingsView` as children. |
@@ -25,13 +25,13 @@ Supporting folders: `src/composables/` (`useTheme`), `src/stores/` (a tiny Pinia
 
 ```text
 src/
-├── main.ts                 # imports foundation CSS, installs Pinia + router
+├── main.ts                 # imports foundation CSS, installs Pinia, router and Nuxt UI
 ├── App.vue
 ├── router.ts               # buildRoutes(isDev) + createAppRouter()
 ├── router.test.ts          # board present in dev routes, absent in prod routes
 ├── __tests__/              # guard tests: board sync, agent-docs sync
-├── foundations/            # tokens.css, typography.css, themes.css
-├── components/             # BaseButton.vue, BaseBadge.vue, BaseInput.vue
+├── foundations/            # tokens.css, typography.css, themes.css, nuxt-ui.css (bridge)
+├── components/             # our own components (empty at start)
 ├── patterns/               # SearchBar.vue, EmptyState.vue, AppNav.vue
 ├── layouts/                # AppShellLayout.vue, AuthLayout.vue
 ├── views/                  # ShellView.vue, DashboardView.vue, SettingsView.vue
@@ -98,10 +98,10 @@ Requires Node 22, 24 or ≥ 26 (see `.nvmrc`); dependency-cruiser does not run o
 ## Start a new project
 
 1. On GitHub, **Use this template**, then clone the new repository.
-2. In Claude Code, run **`/init-design`**. It asks only for the package manager (npm, pnpm, yarn, bun), the project name and the components (our own, or [Nuxt UI](https://ui.nuxt.com) themed from the same tokens, with the `nuxt-ui` and `context7` MCP servers for agents), sets them up (`scripts/init-project.mjs`), and opens the board's Setup tab, where you choose the look.
+2. In Claude Code, run **`/init-design`**. It asks only for the package manager (npm, pnpm, yarn, bun), and the project name, sets them up (`scripts/init-project.mjs`), and opens the board's Setup tab, where you choose the look.
 3. Later, adjust with **`/modify-design <what to change>`**, or reopen the Setup tab.
 
-Without Claude Code: `node scripts/init-project.mjs --name my-app --pm pnpm --ui nuxt-ui`, then `pnpm run dev` and open `/design-system?tab=setup`.
+Without Claude Code: `node scripts/init-project.mjs --name my-app --pm pnpm`, then `pnpm run dev` and open `/design-system?tab=setup`.
 
 ## Harness for agents
 
@@ -141,3 +141,12 @@ The original architecture spec places the app under `frontend/src/`. Here the Vu
 the **repo root** (`src/`, `index.html`, `vite.config.ts`, ...) because this repository *is* the
 design-system package. If a backend is added later, the app can move into a `frontend/` folder
 without changing the layer structure.
+
+## Docs for agents
+
+`.mcp.json` (Claude Code) and `.cursor/mcp.json` (Cursor) configure two remote MCP servers, so agents read current APIs instead of guessing:
+
+- **nuxt-ui** (official): Nuxt UI components, props, slots, theming and examples.
+- **context7**: Vue and Tailwind CSS v4 docs. It works without a key; for higher limits get a free key at <https://context7.com/dashboard> and run `npm run context7:key` in your own terminal (stored in your local Claude Code config, never in the repo).
+
+Vue has no official MCP server; agents are pointed to <https://vuejs.org/llms.txt>.

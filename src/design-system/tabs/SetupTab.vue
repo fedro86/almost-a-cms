@@ -8,13 +8,10 @@
  * neutral) is picked for you and saved into themes.css.
  */
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
-import BaseButton from '@/components/BaseButton.vue'
-import BaseBadge from '@/components/BaseBadge.vue'
-import BaseInput from '@/components/BaseInput.vue'
 import SearchBar from '@/patterns/SearchBar.vue'
 import EmptyState from '@/patterns/EmptyState.vue'
 import PaletteRow from '../parts/PaletteRow.vue'
-import { badgeTones, buttonVariants } from '../mocks/components'
+import { colors } from '../mocks/components'
 import { paletteScales } from '../mocks/foundations'
 import { isHex } from '../setup/color'
 import { checkContrast, type ContrastResult } from '../setup/contrast'
@@ -204,15 +201,16 @@ const presetOf = (list: { value: string }[], value: string) =>
         <div class="setup__suggest">
           <span class="ds-muted">Suggest secondary + accent from the primary:</span>
           <div class="ds-row">
-            <BaseButton
+            <UButton
               v-for="h in HARMONIES"
               :key="h.value"
+              color="neutral"
               variant="outline"
               size="sm"
               @click="suggest(h.value)"
             >
               {{ h.label }}
-            </BaseButton>
+            </UButton>
           </div>
         </div>
         <p class="ds-muted">
@@ -350,7 +348,7 @@ const presetOf = (list: { value: string }[], value: string) =>
       </fieldset>
 
       <div class="setup__actions">
-        <BaseButton type="submit" :disabled="!dirty.size || saving">
+        <UButton type="submit" :disabled="!dirty.size || saving">
           {{
             saving
               ? 'Saving…'
@@ -358,10 +356,10 @@ const presetOf = (list: { value: string }[], value: string) =>
                 ? `Save ${pendingCount} tokens (${[...dirty].join(', ')})`
                 : 'Save'
           }}
-        </BaseButton>
-        <BaseButton variant="ghost" :disabled="!dirty.size" @click="reset"
-          >Discard changes</BaseButton
-        >
+        </UButton>
+        <UButton color="neutral" variant="ghost" :disabled="!dirty.size" @click="reset">
+          Discard changes
+        </UButton>
       </div>
       <p v-if="failing.length && dirty.size" class="setup__status setup__status--error">
         {{ failing.length }} contrast checks fail: you can save, but `npm run check` will fail until
@@ -396,15 +394,22 @@ const presetOf = (list: { value: string }[], value: string) =>
           <span class="setup__muted">Secondary text sits beside it.</span>
         </p>
         <div class="ds-row">
-          <BaseButton v-for="variant in buttonVariants" :key="variant" :variant="variant">
-            {{ variant }}
-          </BaseButton>
+          <UButton v-for="color in colors" :key="color" :color="color">{{ color }}</UButton>
         </div>
         <div class="ds-row">
-          <BaseBadge v-for="tone in badgeTones" :key="tone" :tone="tone">{{ tone }}</BaseBadge>
+          <UButton v-for="color in colors" :key="color" :color="color" variant="soft">
+            {{ color }}
+          </UButton>
         </div>
-        <BaseInput v-model="sample" label="Name" />
-        <BaseInput model-value="" label="Email" error="Enter a valid email" />
+        <div class="ds-row">
+          <UBadge v-for="color in colors" :key="color" :color="color">{{ color }}</UBadge>
+        </div>
+        <UFormField label="Name">
+          <UInput v-model="sample" class="w-full" />
+        </UFormField>
+        <UFormField label="Email" error="Enter a valid email">
+          <UInput model-value="" class="w-full" />
+        </UFormField>
         <SearchBar v-model="search" />
         <EmptyState
           title="Nothing here yet"

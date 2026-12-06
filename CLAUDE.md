@@ -6,22 +6,22 @@
 > change it here first, then update those two files in the same commit
 > (`src/__tests__/agent-docs.test.ts` fails if they drift).
 
-almost-a-cms is a Vue 3 + Vite + TypeScript design system maintained by agents. UI code is split
+almost-a-cms is a Vue 3 + Vite + TypeScript + Nuxt UI design system maintained by agents. UI code is split
 into five layers, and a dev-only `/design-system` board renders every layer from the real code.
 
 ## Design System rules
 
 1. Respect the 5-layer hierarchy: `foundations` -> `components` -> `patterns` -> `layouts` -> `views`.
 2. Never import global stores or API services inside `components/`, `patterns/` or `layouts/`: use only `props` and `emit`.
-3. Whenever you create or change a token, a base component, a pattern, a layout or a view, update the matching tab in `src/design-system/tabs/`, showing all main variants and states with mock data from `src/design-system/mocks/`.
+3. Whenever you create or change a token, a component, a pattern, a layout or a view, update the matching tab in `src/design-system/tabs/`, showing all main variants and states with mock data from `src/design-system/mocks/`.
 
 ### Layer map
 
 | # | Layer | Folder | Responsibility | May import |
 | - | ----- | ------ | -------------- | ---------- |
 | 1 | Foundations | `src/foundations/` | Tokens only: colors, typography, spacing, radii, shadows, z-index, breakpoints, themes. No logic. | nothing in `src/` |
-| 2 | Components | `src/components/` | Atomic, presentational UI (`BaseButton`, `BaseBadge`, `BaseInput`). | foundations, components |
-| 3 | Patterns | `src/patterns/` | Composed UX blocks (`SearchBar`, `EmptyState`, `AppNav`). | components, foundations |
+| 2 | Components | `src/components/` | Nuxt UI (`U*`) is the component library, usable in every layer. This folder holds only our own presentational components, for what Nuxt UI lacks (empty at start). | foundations, components |
+| 3 | Patterns | `src/patterns/` | Composed UX blocks built from Nuxt UI and our components (`SearchBar`, `EmptyState`, `AppNav`). | components, foundations |
 | 4 | Layouts | `src/layouts/` | Spatial skeletons built with `<slot>`; no business data (`AppShellLayout`, `AuthLayout`). | patterns, components, foundations |
 | 5 | Views | `src/views/` | Routed screens (`ShellView` parent + child screens); the only layer that wires router, stores, services and composables. | every layer above, `stores/`, `services/`, `composables/` |
 
@@ -39,7 +39,6 @@ Supporting folders:
 - `src/design-system/` — the dev-only board (see below).
 - `src/__tests__/` — repository guard tests (board sync, agent-docs sync). Test-only.
 - `scripts/` — the `npm run new` scaffolder, the one-time `init-project.mjs` and the Claude Code hook (`agent-check.mjs`).
-- `templates/` — template repository only: optional variants (`templates/nuxt-ui/`) that `scripts/init-project.mjs --ui` applies; removed from every new project. CI proves each variant still passes `check` (`.github/workflows/template-variants.yml`).
 - `tooling/` — the dev-server plugin that lets the board's Setup tab save tokens (`design-tokens-plugin.ts`). Never part of a production build.
 
 ### Purity rules
@@ -57,7 +56,7 @@ Any change to a token, component, pattern or layout is incomplete until the boar
 | You changed... | Update |
 | -------------- | ------ |
 | `src/foundations/*.css` | `src/design-system/tabs/FoundationsTab.vue` + `src/design-system/mocks/foundations.ts` |
-| `src/components/*.vue` | `src/design-system/tabs/ComponentsTab.vue` + `src/design-system/mocks/components.ts` |
+| `src/components/*.vue`, or a `U*` component used for the first time | `src/design-system/tabs/ComponentsTab.vue` + `src/design-system/mocks/components.ts` |
 | `src/patterns/*.vue` | `src/design-system/tabs/PatternsTab.vue` + `src/design-system/mocks/patterns.ts` |
 | `src/layouts/*.vue` | `src/design-system/tabs/LayoutsTab.vue` (visible slot placeholders) |
 | `src/views/*.vue` or a route | `src/design-system/tabs/ViewsTab.vue` + `src/design-system/mocks/views.ts` |
@@ -67,7 +66,7 @@ Show every variant and the main states (`default`, `hover`, `focus`, `disabled`,
 Start new units with the scaffolder: it creates the file **and** wires it into mocks, tab (and, for views, route + nav), so the board-sync test passes from the first commit:
 
 ```sh
-npm run new -- component BaseCard     # or: pattern UserCard | layout SplitLayout | view ReportsView
+npm run new -- pattern UserCard      # or: component StatCard | layout SplitLayout | view ReportsView
 ```
 
 Keep the `@scaffold:*` marker comments in the tabs, `src/router.ts`, `src/views/ShellView.vue` and `src/design-system/mocks/views.ts`.
@@ -84,11 +83,11 @@ Every rule above is checked by a tool. Each error message names the rule and the
 
 | Rule | Checked by |
 | ---- | ---------- |
-| Layer direction, stores/services only in views, dev-only board, no `vue-router`/`pinia` in pure layers, Nuxt UI only in `components/` | dependency-cruiser (`.dependency-cruiser.cjs`, `npm run lint:boundaries`) |
+| Layer direction, stores/services only in views, dev-only board, no `vue-router`/`pinia` in pure layers | dependency-cruiser (`.dependency-cruiser.cjs`, `npm run lint:boundaries`) |
 | No globals (`window`, `fetch`, `localStorage`, ...), `<RouterLink>` or `$route` in pure layers | ESLint (`eslint.config.ts`, `app/pure-layers`) |
 | Tokens only, no raw palette outside foundations | Stylelint (`stylelint.config.mjs`, `npm run lint:styles`) |
 | No raw palette or arbitrary-value utility classes (`bg-red-500`, `p-[13px]`) | ESLint (`app/token-classes`) |
-| Board shows every token, component, pattern, layout and view | `src/__tests__/board-sync.test.ts` |
+| Board shows every token, component (ours and every `U*` used), pattern, layout and view | `src/__tests__/board-sync.test.ts` |
 | Text and controls readable (WCAG AA) in both themes | `src/__tests__/contrast.test.ts` (pairs in `src/design-system/setup/contrast.ts`) |
 | `AGENTS.md` / `.cursor` rules match this file | `src/__tests__/agent-docs.test.ts` |
 | Board absent from production | `src/router.test.ts` + CI grep of `dist/` |
@@ -104,8 +103,8 @@ Node: use the version in `.nvmrc` (dependency-cruiser refuses odd/EOL Node relea
 
 ## Design workflow
 
-- **`/init-design`** (Claude Code skill, once per project): asks only for the package manager, the project name and the component library (own components or Nuxt UI), runs `scripts/init-project.mjs`, then opens the board's **Setup** tab (`/design-system?tab=setup`). All visual choices are made there, not in the terminal.
-- **Setup tab**: primary, secondary and accent colors (with harmony suggestions), neutral tint, status colors, fonts, type scale, radius, density, shadows. Each color becomes a 50–950 scale in OKLCH (`src/design-system/setup/`) with the chosen color at 500; grays carry a hint of hue (rich blacks) and shadows are tinted with the darkest neutral. The label color on each fill (`--color-on-*`) is picked for contrast. The real components and the palettes preview live in both themes with a contrast table, and Save writes only the touched groups into `src/foundations/` (`tokens.css`, `typography.css`, and the `--color-on-*` values of `themes.css`) through the dev-server plugin.
+- **`/init-design`** (Claude Code skill, once per project): asks only for the package manager and the project name, runs `scripts/init-project.mjs`, then opens the board's **Setup** tab (`/design-system?tab=setup`). All visual choices are made there, not in the terminal.
+- **Setup tab**: primary, secondary and accent colors (with harmony suggestions), neutral tint, status colors, fonts, type scale, radius, density, shadows. Each color becomes a 50–950 scale in OKLCH (`src/design-system/setup/`) with the chosen color at 500; grays carry a hint of hue (rich blacks) and shadows are tinted with the darkest neutral. The label color on each fill (`--color-on-*`) is picked for contrast. The Nuxt UI components and the palettes preview live in both themes with a contrast table, and Save writes only the touched groups into `src/foundations/` (`tokens.css`, `typography.css`, and the `--color-on-*` values of `themes.css`) through the dev-server plugin.
 - **`/modify-design <request>`** (Claude Code skill): plain-language adjustments, made on tokens first, then `check`.
 
 The Setup tab only changes values of tokens that already exist. New tokens are added by hand (and to `mocks/foundations.ts`).
@@ -127,7 +126,20 @@ npm run check          # format:check + lint + typecheck + test (pre-commit and 
 
 - Use the `@/` alias for imports from `src/`. Relative imports are fine inside `src/design-system/`.
 - `<script setup lang="ts">` in every SFC. Type props with `defineProps<...>()` and events with `defineEmits<...>()`.
-- Export variant/tone types from the component (`export type ButtonVariant = ...`) so mocks can reuse them.
-- Component and pattern tests sit next to the file (`BaseButton.test.ts`), start with `// @vitest-environment happy-dom`, mount with `@vue/test-utils` and assert on props, slots and emitted events — see `BaseButton.test.ts` and `SearchBar.test.ts`.
+- Export variant/tone types from our own components (`export type StatCardVariant = ...`) so mocks can reuse them; for Nuxt UI use its prop types (`import type { ButtonProps } from '@nuxt/ui'`).
+- Component and pattern tests sit next to the file (`SearchBar.test.ts`), start with `// @vitest-environment happy-dom`, mount with `@vue/test-utils` and assert on props, slots and emitted events — see `SearchBar.test.ts`.
 - Formatting is Prettier's job (`.prettierrc.json`); ESLint is for correctness only. Markdown is not auto-formatted.
 - Repository layout: the Vue app lives at the repo root (`src/`), not in `frontend/src/` as in the original spec; see README.
+
+## Nuxt UI and docs for agents
+
+The stack is fixed: Vue 3 + Vite + TypeScript, with [Nuxt UI](https://ui.nuxt.com) v4 (Tailwind CSS v4 + Reka UI) as the component library.
+
+- **Use Nuxt UI components directly, in every layer**, as its docs show: `<UButton color="accent" variant="soft">`, `<UFormField label="Email"><UInput v-model="email" /></UFormField>`. No import is needed: `U*` components and Nuxt UI composables (`useToast`, ...) are auto-imported (`vite.config.ts`; types in `components.d.ts` / `auto-imports.d.ts`, regenerated by `npm run dev` or `npm run build`, commit them). Don't wrap a `U*` component just to rename it; create a component in `src/components/` only for what Nuxt UI doesn't offer (our own components are imported explicitly).
+- **Look up the current API before writing code, never from memory**: props, slots and theme keys changed between Nuxt UI v2, v3 and v4, and Tailwind v4 differs from v3. Two MCP servers are configured (`.mcp.json` for Claude Code, `.cursor/mcp.json` for Cursor):
+  - `nuxt-ui` (official, <https://ui.nuxt.com/mcp>) for components, their Tailwind classes and theming: `search-components`, `get-component`, `get-component-metadata`, `search-documentation`, `list-examples`. Without MCP, read <https://ui.nuxt.com/llms.txt> and the raw page it links (`https://ui.nuxt.com/raw/docs/components/<name>.md`).
+  - `context7` (<https://mcp.context7.com/mcp>) for Vue and for the rest of Tailwind CSS v4: `resolve-library-id` (e.g. "vue", "tailwindcss"), then `query-docs`. It works without an API key, with lower rate limits. To use a key (free at <https://context7.com/dashboard>), the user runs `npm run context7:key` in their own terminal: it adds a local-scope `context7` entry with the key, which Claude Code prefers over the keyless one in `.mcp.json` (local > project > user), stored outside the repository. Never put a key in `.mcp.json` or `.cursor/mcp.json`, and never ask the user to paste one into the chat.
+  - Vue has no official MCP server. Its docs index for agents is <https://vuejs.org/llms.txt> (each page also has a `.md` version).
+- **Colors**: `primary`, `secondary`, `accent`, `neutral`, `success`, `warning`, `error`. The look comes from our tokens: `src/foundations/nuxt-ui.css` maps Nuxt UI's `--ui-*` variables onto them, and `vite.config.ts` gives solid buttons and badges the label color of each fill (`--color-on-*`). Change tokens (or use the Setup tab), not the mapping.
+- **No raw Tailwind colors or arbitrary values** (`bg-red-500`, `text-[#fff]`, `p-[13px]`): ESLint refuses them. Semantic utilities (`text-muted`, `bg-elevated`, `text-primary`) and layout utilities (`flex`, `w-full`, `gap-2`) are fine.
+- **Pure layers stay pure.** Nuxt UI's router integration is off (`router: false`) and so is its color mode (`colorMode: false`): links are plain `href`s handled by views, and the theme is `useTheme()`.

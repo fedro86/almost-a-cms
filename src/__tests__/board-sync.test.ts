@@ -3,7 +3,7 @@
  * (CLAUDE.md > Keep the board in sync). Each failure message says exactly what to add where.
  * Tip: `npm run new -- <component|pattern|layout|view> <Name>` scaffolds a file already wired in.
  */
-import { readdirSync } from 'node:fs'
+import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildRoutes } from '@/router'
@@ -19,11 +19,46 @@ const LAYER_TABS = [
 describe.each(LAYER_TABS)('board: $layer', ({ layer, tab, mocks }) => {
   const tabSource = read(`src/design-system/tabs/${tab}`)
 
-  it.each(sfcNames(`src/${layer}`))('%s is showcased in the board', (name) => {
+  const names = sfcNames(`src/${layer}`)
+  // components/ starts empty: Nuxt UI covers the basics (checked in "board: Nuxt UI components").
+  if (!names.length) it(`has no files in src/${layer} yet`, () => expect(names).toEqual([]))
+
+  it.each(names)('%s is showcased in the board', (name) => {
     expect(
       tabSource.includes(`@/${layer}/${name}.vue`) && tabSource.includes(`<${name}`),
       `src/${layer}/${name}.vue is not shown in the board. Import it in ` +
         `src/design-system/tabs/${tab} and render every variant and state, using ${mocks}.`,
+    ).toBe(true)
+  })
+})
+
+describe('board: Nuxt UI components', () => {
+  const tab = read('src/design-system/tabs/ComponentsTab.vue')
+  const appFiles = (dir: string): string[] =>
+    readdirSync(join(ROOT, dir)).flatMap((entry) => {
+      const path = `${dir}/${entry}`
+      if (statSync(join(ROOT, path)).isDirectory()) return appFiles(path)
+      return entry.endsWith('.vue') ? [path] : []
+    })
+  const used = new Map<string, string>()
+  for (const dir of ['src/components', 'src/patterns', 'src/layouts', 'src/views']) {
+    for (const file of appFiles(dir)) {
+      for (const [, tag] of read(file).matchAll(/<(U[A-Z]\w*)/g)) {
+        if (!used.has(tag!)) used.set(tag!, file)
+      }
+    }
+  }
+
+  it('finds Nuxt UI components in the app', () => {
+    expect(used.size).toBeGreaterThan(0)
+  })
+
+  it.each([...used])('%s is shown in the Components tab', (tag, file) => {
+    expect(
+      tab.includes(`<${tag}`),
+      `<${tag}> is used in ${file} but not shown in src/design-system/tabs/ComponentsTab.vue. ` +
+        'Add a section with the colors, variants and states the app uses (mocks in ' +
+        'src/design-system/mocks/components.ts).',
     ).toBe(true)
   })
 })

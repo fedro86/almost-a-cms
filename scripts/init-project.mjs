@@ -7,9 +7,6 @@
  * --name / --description  set package.json and the <title> in index.html.
  * --pm                    switch from npm: rewrites the commands in scripts, docs, the git hook
  *                         and CI, removes package-lock.json and installs with the new manager.
- * --ui none|nuxt-ui       component library. nuxt-ui rebuilds src/components/ on Nuxt UI from
- *                         templates/nuxt-ui/, bridges its theme to our tokens and adds the
- *                         nuxt-ui MCP server for agents. Either way templates/ is removed.
  *
  * Nothing is written until every check passes. Only a project still on npm can switch.
  */
@@ -46,7 +43,6 @@ const { values: args } = parseArgs({
     name: { type: 'string' },
     description: { type: 'string' },
     pm: { type: 'string', default: 'npm' },
-    ui: { type: 'string', default: 'none' },
   },
 })
 
@@ -131,92 +127,6 @@ if (pm !== 'npm') {
   }
 }
 
-// ── Component library ──────────────────────────────────────────────────────
-const ui = args.ui
-const UI_LIBRARIES = ['none', 'nuxt-ui']
-if (!UI_LIBRARIES.includes(ui)) fail(`Unknown --ui "${ui}" (${UI_LIBRARIES.join(', ')}).`)
-const UI_PACKAGES = { 'nuxt-ui': ['@nuxt/ui@^4', 'tailwindcss@^4'] }
-if (ui !== 'none') {
-  const dir = `templates/${ui}`
-  if (!existsSync(join(ROOT, dir))) {
-    fail(`${dir}/ is missing: the component library can only be chosen once, on a new project.`)
-  }
-  for (const file of walk(dir, () => true)) {
-    const target = file.slice(dir.length + 1)
-    if (target !== 'agents-section.md') stage(target, read(file))
-  }
-  pkg.scripts['context7:key'] = 'node scripts/context7-key.mjs'
-  const section = swap(read(`${dir}/agents-section.md`))
-  for (const doc of ['CLAUDE.md', 'AGENTS.md'])
-    stage(doc, `${current(doc).trimEnd()}\n\n${section}`)
-
-  patch('vite.config.ts', [
-    [
-      "import vue from '@vitejs/plugin-vue'\n",
-      "import vue from '@vitejs/plugin-vue'\nimport ui from '@nuxt/ui/vite'\n",
-    ],
-    [
-      'plugins: [vue(), designTokensPlugin()],',
-      [
-        'plugins: [',
-        '    vue(),',
-        '    // Nuxt UI (CLAUDE.md > Component library): explicit imports only, so dependency-cruiser',
-        '    // sees them; no router or color mode inside components; the look comes from our tokens',
-        '    // through src/foundations/nuxt-ui.css.',
-        '    ui({',
-        '      components: false,',
-        '      autoImport: false,',
-        '      router: false,',
-        '      colorMode: false,',
-        '      // Register our accent as a Nuxt UI color; its value comes from --ui-accent (our tokens).',
-        "      theme: { colors: ['primary', 'secondary', 'accent', 'info', 'success', 'warning', 'error'] },",
-        "      ui: { colors: { accent: 'amber' } },",
-        '    }),',
-        '    designTokensPlugin(),',
-        '  ],',
-      ].join('\n'),
-    ],
-  ])
-  patch('src/main.ts', [
-    [
-      "import { createPinia } from 'pinia'\n",
-      "import { createPinia } from 'pinia'\nimport ui from '@nuxt/ui/vue-plugin'\n",
-    ],
-    [
-      "import '@/foundations/themes.css'\n",
-      "import '@/foundations/themes.css'\nimport '@/foundations/nuxt-ui.css'\n",
-    ],
-    ['.use(createAppRouter())', '.use(createAppRouter()).use(ui)'],
-  ])
-  patch('src/App.vue', [
-    [
-      "import { useTheme } from '@/composables/useTheme'\n",
-      "import UApp from '@nuxt/ui/components/App.vue'\nimport { useTheme } from '@/composables/useTheme'\n",
-    ],
-    ['  <RouterView />\n', '  <UApp>\n    <RouterView />\n  </UApp>\n'],
-  ])
-  patch('index.html', [['<div id="app"></div>', '<div id="app" class="isolate"></div>']])
-  // The board shows the bridge variables with their resolved values (board-sync.test.ts).
-  const bridge = [...read(`${dir}/src/foundations/nuxt-ui.css`).matchAll(/^\s*(--[\w-]+)\s*:/gm)]
-  const names = [...new Set(bridge.map((m) => `'${m[1]}'`))].join(', ')
-  patch('src/design-system/mocks/foundations.ts', [
-    [
-      "  { group: 'Motion', tokens: ['--duration-fast', '--easing-standard'] },\n",
-      `  { group: 'Motion', tokens: ['--duration-fast', '--easing-standard'] },\n  { group: 'Nuxt UI bridge (nuxt-ui.css)', tokens: [${names}] },\n`,
-    ],
-  ])
-  patch('tsconfig.app.json', [
-    [
-      '"@/*": ["./src/*"]',
-      '"@/*": ["./src/*"],\n      "#build/ui": ["./node_modules/.nuxt-ui/ui"],\n      "#build/ui/*": ["./node_modules/.nuxt-ui/ui/*"]',
-    ],
-  ])
-  stage(
-    '.gitignore',
-    `${current('.gitignore').trimEnd()}\n\n# Nuxt UI generated types\nauto-imports.d.ts\ncomponents.d.ts\n`,
-  )
-}
-
 stage('package.json', `${JSON.stringify(pkg, null, 2)}\n`)
 
 // ── Write ──────────────────────────────────────────────────────────────────
@@ -235,20 +145,6 @@ if (pm !== 'npm') {
   })
   if (install.status !== 0) fail(`${pm} install failed: fix the error above, then run it again.`)
 }
-
-if (ui !== 'none') {
-  console.log(`\nAdding ${UI_PACKAGES[ui].join(', ')}…`)
-  const add = spawnSync(pm, [pm === 'npm' ? 'install' : 'add', ...UI_PACKAGES[ui]], {
-    cwd: ROOT,
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  })
-  if (add.status !== 0) fail(`Installing ${ui} failed: fix the error above, then run it again.`)
-}
-
-// The variants are not needed once the project has chosen.
-rmSync(join(ROOT, 'templates'), { recursive: true, force: true })
-rmSync(join(ROOT, '.github/workflows/template-variants.yml'), { force: true })
 
 // Longer commands can push lines past the print width: let Prettier reflow what changed.
 const formattable = [...pending.keys()].filter((p) => /\.(mjs|ts|vue|json|ya?ml)$/.test(p))
@@ -272,16 +168,6 @@ function walk(dir, keep = (entry) => /\.(md|mdc|mjs|ts|vue)$/.test(entry)) {
     if (statSync(path).isDirectory()) return walk(relative(ROOT, path), keep)
     return keep(entry) ? [relative(ROOT, path).split('\\').join('/')] : []
   })
-}
-
-/** Text replacements that must each match exactly once (the template has drifted otherwise). */
-function patch(path, replacements) {
-  let text = current(path)
-  for (const [from, to] of replacements) {
-    if (text.split(from).length !== 2) fail(`Cannot patch ${path}: expected one "${from.trim()}".`)
-    text = text.replace(from, () => to)
-  }
-  stage(path, text)
 }
 
 function workflow(manager) {
