@@ -6,6 +6,7 @@
 import type { BadgeProps, ButtonProps, DropdownMenuItem, NavigationMenuItem } from '@nuxt/ui'
 import type { AppLogoSize } from '@/components/AppLogo.vue'
 import type { Layer } from '@/components/LayerStack.vue'
+import type { ContentTileSize, ContentTileState } from '@/components/ContentTile.vue'
 
 /** Our brand colors first, then neutral and the status colors. */
 export const colors = [
@@ -77,3 +78,10 @@ export const mockDropdownItems: DropdownMenuItem[][] = [
   ],
   [{ label: 'Delete', icon: 'i-lucide-trash', color: 'error' }],
 ]
+
+export const contentTileStates: { state: ContentTileState; meaning: string }[] = [
+  { state: 'placed', meaning: 'placed (live)' },
+  { state: 'almost', meaning: 'almost (draft)' },
+  { state: 'faded', meaning: 'faded (archived)' },
+]
+export const contentTileSizes: ContentTileSize[] = ['sm', 'md', 'lg']
