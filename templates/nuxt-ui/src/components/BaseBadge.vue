@@ -6,7 +6,8 @@
  */
 import UBadge from '@nuxt/ui/components/Badge.vue'
 
-export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger'
+export type BadgeTone =
+  'neutral' | 'primary' | 'secondary' | 'accent' | 'success' | 'warning' | 'danger'
 
 withDefaults(defineProps<{ tone?: BadgeTone }>(), { tone: 'neutral' })
 
@@ -14,6 +15,8 @@ withDefaults(defineProps<{ tone?: BadgeTone }>(), { tone: 'neutral' })
 const COLOR = {
   neutral: 'neutral',
   primary: 'primary',
+  secondary: 'secondary',
+  accent: 'accent',
   success: 'success',
   warning: 'warning',
   danger: 'error',

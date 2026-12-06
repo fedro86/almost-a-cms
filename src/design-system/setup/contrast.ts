@@ -18,6 +18,8 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { fg: '--color-text-muted', bg: '--color-bg', min: 4.5, why: 'secondary text' },
   { fg: '--color-text-muted', bg: '--color-surface', min: 4.5, why: 'secondary text on cards' },
   { fg: '--color-on-primary', bg: '--color-primary', min: 4.5, why: 'primary button label' },
+  { fg: '--color-on-secondary', bg: '--color-secondary', min: 4.5, why: 'secondary button label' },
+  { fg: '--color-on-accent', bg: '--color-accent', min: 4.5, why: 'accent button label' },
   { fg: '--color-on-danger', bg: '--color-danger', min: 4.5, why: 'danger button label' },
   { fg: '--color-primary', bg: '--color-bg', min: 4.5, why: 'links and primary text' },
   { fg: '--color-success', bg: '--color-bg', min: 3, why: 'status color (UI)' },

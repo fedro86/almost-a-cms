@@ -47,7 +47,7 @@ Supporting folders:
 - `components/`, `patterns/` and `layouts/` are **pure**: data in via `props` (or `v-model`), events out via `emit`, content via `<slot>`.
 - They must not import `stores/` or `services/`, directly or transitively (e.g. through a composable).
 - They must not read the router, `fetch`, `localStorage`, or any other global side effect. No `vue-router` / `pinia` imports, no `<RouterLink>`, no `$route`: render plain links and `emit` (see `AppNav`).
-- Style with semantic tokens from `src/foundations/` (`var(--color-text)`, `var(--space-4)`, ...); never hard-code colors or spacing. Raw palette tokens (`--color-neutral-0`, `--color-brand-500`, ...) belong in `themes.css` only: if no semantic token fits, add one there.
+- Style with semantic tokens from `src/foundations/` (`var(--color-text)`, `var(--space-4)`, ...); never hard-code colors or spacing. Raw palette tokens (`--color-neutral-0`, `--color-primary-500`, ...) belong in `themes.css` only: if no semantic token fits, add one there.
 - `views/` is the only place where real data (stores, services, composables) meets layouts and patterns.
 
 ### Keep the board in sync
@@ -105,7 +105,7 @@ Node: use the version in `.nvmrc` (dependency-cruiser refuses odd/EOL Node relea
 ## Design workflow
 
 - **`/init-design`** (Claude Code skill, once per project): asks only for the package manager, the project name and the component library (own components or Nuxt UI), runs `scripts/init-project.mjs`, then opens the board's **Setup** tab (`/design-system?tab=setup`). All visual choices are made there, not in the terminal.
-- **Setup tab**: brand, neutral and status colors, fonts, type scale, radius, density, shadows. Shades are derived in OKLCH (`src/design-system/setup/`), the real components preview live in both themes with a contrast table, and Save writes only the touched groups into `src/foundations/tokens.css` and `typography.css` through the dev-server plugin.
+- **Setup tab**: primary, secondary and accent colors (with harmony suggestions), neutral tint, status colors, fonts, type scale, radius, density, shadows. Each color becomes a 50–950 scale in OKLCH (`src/design-system/setup/`) with the chosen color at 500; grays carry a hint of hue (rich blacks) and shadows are tinted with the darkest neutral. The label color on each fill (`--color-on-*`) is picked for contrast. The real components and the palettes preview live in both themes with a contrast table, and Save writes only the touched groups into `src/foundations/` (`tokens.css`, `typography.css`, and the `--color-on-*` values of `themes.css`) through the dev-server plugin.
 - **`/modify-design <request>`** (Claude Code skill): plain-language adjustments, made on tokens first, then `check`.
 
 The Setup tab only changes values of tokens that already exist. New tokens are added by hand (and to `mocks/foundations.ts`).

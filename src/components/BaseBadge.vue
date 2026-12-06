@@ -3,7 +3,8 @@
  * COMPONENT (layer 2) — pure: props only.
  * Showcased in src/design-system/tabs/ComponentsTab.vue.
  */
-export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger'
+export type BadgeTone =
+  'neutral' | 'primary' | 'secondary' | 'accent' | 'success' | 'warning' | 'danger'
 
 withDefaults(defineProps<{ tone?: BadgeTone }>(), { tone: 'neutral' })
 </script>
@@ -28,6 +29,12 @@ withDefaults(defineProps<{ tone?: BadgeTone }>(), { tone: 'neutral' })
 }
 .base-badge--primary {
   color: var(--color-primary);
+}
+.base-badge--secondary {
+  color: var(--color-secondary);
+}
+.base-badge--accent {
+  color: var(--color-accent);
 }
 .base-badge--success {
   color: var(--color-success);

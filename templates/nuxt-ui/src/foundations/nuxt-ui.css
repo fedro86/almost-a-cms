@@ -14,6 +14,8 @@
 :root,
 [data-theme] {
   --ui-primary: var(--color-primary);
+  --ui-secondary: var(--color-secondary);
+  --ui-accent: var(--color-accent);
   --ui-success: var(--color-success);
   --ui-warning: var(--color-warning);
   --ui-error: var(--color-danger);

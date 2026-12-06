@@ -64,12 +64,12 @@ restate the same rules for other tools.
 
 Run `npm run dev` and open <http://localhost:5173/design-system>. It has six tabs:
 
-- **Foundations:** color palette, semantic colors, typography scale, spacing, radii, shadows, light/dark themes.
+- **Foundations:** palette scales (each step with its hex and readable label color), semantic colors, typography scale, spacing, radii, shadows, light/dark themes.
 - **Components:** every base component with its variants and states (default, disabled, error, ...).
 - **Patterns:** composed patterns with mock data, working interactions and an event log.
 - **Layouts:** skeletons with visible slot placeholders in resizable frames, to check responsive behavior.
 - **Views:** links to each view plus a live preview against the stub API.
-- **Setup:** a design editor for the foundations (colors, fonts, type scale, radius, density, shadows) with a live preview in both themes and a WCAG contrast table. Save writes the values into `src/foundations/` through a dev-server-only Vite plugin (`tooling/design-tokens-plugin.ts`).
+- **Setup:** a design editor for the foundations (primary, secondary and accent scales from 50 to 950, tinted neutrals, fonts, type scale, radius, density, shadows) with a live preview in both themes and a WCAG contrast table. Save writes the values into `src/foundations/` through a dev-server-only Vite plugin (`tooling/design-tokens-plugin.ts`).
 
 **The board is not in production builds.** `src/router.ts` registers the route only when
 `import.meta.env.DEV` is true, through a lazy `import()`. Vite replaces that flag with `false` in

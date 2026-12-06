@@ -6,7 +6,7 @@
  */
 import UButton from '@nuxt/ui/components/Button.vue'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
+export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'outline' | 'ghost' | 'danger'
 export type ButtonSize = 'sm' | 'md'
 
 withDefaults(
@@ -24,7 +24,9 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
 /** Our variants, expressed with Nuxt UI's color + variant props. */
 const LOOK = {
   primary: { color: 'primary', variant: 'solid' },
-  secondary: { color: 'neutral', variant: 'outline' },
+  secondary: { color: 'secondary', variant: 'solid' },
+  accent: { color: 'accent', variant: 'solid' },
+  outline: { color: 'neutral', variant: 'outline' },
   ghost: { color: 'neutral', variant: 'ghost' },
   danger: { color: 'error', variant: 'solid' },
 } as const
@@ -44,3 +46,16 @@ const LOOK = {
     <slot />
   </UButton>
 </template>
+
+<style scoped>
+/* Nuxt UI gives every solid button one label color (--ui-text-inverted); ours differ per fill. */
+.base-button--secondary {
+  color: var(--color-on-secondary);
+}
+.base-button--accent {
+  color: var(--color-on-accent);
+}
+.base-button--danger {
+  color: var(--color-on-danger);
+}
+</style>

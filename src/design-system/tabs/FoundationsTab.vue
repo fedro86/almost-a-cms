@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import PaletteRow from '../parts/PaletteRow.vue'
 import {
+  paletteScales,
   colorTokens,
   typeScale,
   fontWeights,
@@ -26,13 +28,16 @@ onMounted(() => {
   <div>
     <section class="ds-section">
       <h2>Color palette</h2>
-      <p class="ds-muted">Raw palette tokens (src/foundations/tokens.css).</p>
-      <div class="ds-grid">
-        <div v-for="token in colorTokens.palette" :key="token" class="ds-card swatch">
-          <div class="swatch__chip" :style="{ background: `var(${token})` }" />
-          <span class="ds-label">{{ token }}</span>
-        </div>
-      </div>
+      <p class="ds-muted">
+        Raw scales (src/foundations/tokens.css). The chosen color is step 500; "Aa" shows the more
+        readable label color on each step, with its contrast ratio.
+      </p>
+      <PaletteRow
+        v-for="row in paletteScales"
+        :key="row.name"
+        :name="row.name"
+        :tokens="row.tokens"
+      />
       <h3>Semantic colors (theme-aware)</h3>
       <div class="ds-grid">
         <div v-for="token in colorTokens.semantic" :key="token" class="ds-card swatch">
