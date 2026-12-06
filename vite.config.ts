@@ -15,7 +15,12 @@ export default defineConfig({
     // components keep explicit imports (`dirs: []`), so dependency-cruiser still sees every edge.
     // No router or color mode inside Nuxt UI (pure layers; the theme is useTheme()).
     ui({
-      components: { dirs: [] },
+      components: {
+        dirs: [],
+        // The build sees no board (dev-only route) and would drop its components from
+        // components.d.ts, which the dev server then adds back: append keeps one stable file.
+        syncMode: 'append',
+      },
       router: false,
       colorMode: false,
       // Icons (i-lucide-*) are bundled at build time from @iconify-json/lucide: no runtime fetch.
