@@ -2,11 +2,14 @@
  * Vite plugin, dev server only (`apply: 'serve'`): lets the board's Setup tab save token values
  * into src/foundations/*.css. Production builds never include it.
  *
- *   GET  /__design-tokens  -> { tokens: { "--name": "value" } } for every :root token
- *   POST /__design-tokens  <- { tokens: { "--name": "value" } }  rewrites those values in place
+ *   GET  /__design-tokens  -> { tokens, themes: { light, dark } }
+ *   POST /__design-tokens  <- { tokens?: { "--name": "value" }, themes?: { light?, dark? } }
  *
- * Only tokens already declared in a :root block can change, values are checked against a safe
- * character set, and requests must be same-origin JSON with the X-Design-Setup header.
+ * `tokens` are the :root tokens of tokens.css and typography.css; `themes` are the semantic
+ * tokens of each theme block in themes.css, whose values may only point at a palette token
+ * (`var(--color-name-500)`). Only tokens already declared can change, values are checked against
+ * a safe character set, requests must be same-origin JSON with the X-Design-Setup header, and a
+ * save is all or nothing.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,10 +18,15 @@ import type { Plugin } from 'vite'
 
 export const ENDPOINT = '/__design-tokens'
 export const EDITABLE_FILES = ['tokens.css', 'typography.css']
+export const THEMES_FILE = 'themes.css'
+export const THEME_NAMES = ['light', 'dark'] as const
+export type ThemeName = (typeof THEME_NAMES)[number]
 
 const NAME = /^--[a-z0-9-]+$/
 /** Colors, lengths, font stacks, shadows, easings: no `;`, braces, `<`, `\`, `/*` or newlines. */
 const VALUE = /^(?!.*\/\*)[\w\s#%.,()'"/+-]{1,300}$/
+/** A semantic theme token may only reference a palette token. */
+const THEME_VALUE = /^var\(--color-[a-z]+-\d+\)$/
 
 /** `--name: value;` declarations directly inside `:root { ... }` blocks. */
 export function rootTokens(css: string): Record<string, string> {
@@ -29,6 +37,66 @@ export function rootTokens(css: string): Record<string, string> {
     for (const [, name, value] of body!.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
       out[name!] = value!.trim()
     }
+  }
+  return out
+}
+
+const isThemeBlock = (selector: string, theme: ThemeName) =>
+  selector.includes(`[data-theme='${theme}']`)
+
+/** Declarations in the rule blocks of one theme (themes.css). */
+export function themeTokens(css: string, theme: ThemeName): Record<string, string> {
+  const out: Record<string, string> = {}
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  for (const [, selector, body] of withoutComments.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+    if (!isThemeBlock(selector!, theme)) continue
+    for (const [, name, value] of body!.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+      out[name!] = value!.trim()
+    }
+  }
+  return out
+}
+
+/** Rewrites declarations inside the blocks of one theme only. */
+export function applyThemeTokens(
+  css: string,
+  theme: ThemeName,
+  updates: Record<string, string>,
+): { css: string; applied: string[] } {
+  const applied = new Set<string>()
+  const next = css.replace(/([^{}]*)\{([^{}]*)\}/g, (block, selector: string, body: string) => {
+    if (!isThemeBlock(selector, theme)) return block
+    let changed = body
+    for (const [name, value] of Object.entries(updates)) {
+      const escaped = name.replace(/[-]/g, '\\-')
+      const re = new RegExp(`(^\\s*${escaped}\\s*:\\s*)[^;]+(;)`, 'm')
+      if (re.test(changed)) {
+        changed = changed.replace(re, `$1${value}$2`)
+        applied.add(name)
+      }
+    }
+    return `${selector}{${changed}}`
+  })
+  return { css: next, applied: [...applied] }
+}
+
+export function validateThemes(themes: unknown): Record<ThemeName, Record<string, string>> {
+  const out = { light: {}, dark: {} } as Record<ThemeName, Record<string, string>>
+  if (themes === undefined) return out
+  if (!themes || typeof themes !== 'object' || Array.isArray(themes)) {
+    throw new Error('Expected themes: { light?: {...}, dark?: {...} }')
+  }
+  for (const [theme, updates] of Object.entries(themes)) {
+    if (!THEME_NAMES.includes(theme as ThemeName)) throw new Error(`Unknown theme: ${theme}`)
+    const checked = validate(updates)
+    for (const [name, value] of Object.entries(checked)) {
+      if (!THEME_VALUE.test(value)) {
+        throw new Error(
+          `${theme} ${name} must point at a palette token, e.g. var(--color-primary-500)`,
+        )
+      }
+    }
+    out[theme as ThemeName] = checked
   }
   return out
 }
@@ -102,7 +170,11 @@ export function designTokensPlugin(): Plugin {
                 {},
                 ...EDITABLE_FILES.map((f) => rootTokens(readFileSync(fileOf(f), 'utf8'))),
               )
-              return send(res, 200, { tokens })
+              const themesCss = readFileSync(fileOf(THEMES_FILE), 'utf8')
+              const themes = Object.fromEntries(
+                THEME_NAMES.map((t) => [t, themeTokens(themesCss, t)]),
+              )
+              return send(res, 200, { tokens, themes })
             }
             if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' })
 
@@ -117,9 +189,9 @@ export function designTokensPlugin(): Plugin {
               return send(res, 400, { error: 'Expected JSON with the X-Design-Setup header' })
             }
 
-            const updates = validate(
-              (JSON.parse(await readBody(req)) as { tokens?: unknown }).tokens,
-            )
+            const body = JSON.parse(await readBody(req)) as { tokens?: unknown; themes?: unknown }
+            const updates = validate(body.tokens ?? {})
+            const themeUpdates = validateThemes(body.themes)
             // Compute every file first, write only if all tokens are known: all or nothing.
             const results = EDITABLE_FILES.map((file) => {
               const path = fileOf(file)
@@ -128,10 +200,24 @@ export function designTokensPlugin(): Plugin {
             })
             const applied = results.flatMap((r) => r.applied)
             const unknown = Object.keys(updates).filter((n) => !applied.includes(n))
+
+            const themesPath = fileOf(THEMES_FILE)
+            const themesBefore = readFileSync(themesPath, 'utf8')
+            let themesCss = themesBefore
+            for (const theme of THEME_NAMES) {
+              const result = applyThemeTokens(themesCss, theme, themeUpdates[theme])
+              themesCss = result.css
+              for (const name of Object.keys(themeUpdates[theme])) {
+                if (result.applied.includes(name)) applied.push(`${theme}:${name}`)
+                else unknown.push(`${theme}:${name}`)
+              }
+            }
+
             if (unknown.length) {
-              return send(res, 422, { error: `Not declared in :root: ${unknown.join(', ')}` })
+              return send(res, 422, { error: `Not declared: ${unknown.join(', ')}` })
             }
             for (const r of results) if (r.css !== r.before) writeFileSync(r.path, r.css)
+            if (themesCss !== themesBefore) writeFileSync(themesPath, themesCss)
             return send(res, 200, { applied })
           } catch (error) {
             return send(res, 400, { error: (error as Error).message })

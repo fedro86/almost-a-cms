@@ -4,6 +4,8 @@
  * shadows), see the real components change live in both themes, then save: the dev-server
  * plugin (tooling/design-tokens-plugin.ts) writes the values into src/foundations/*.css.
  * Only groups you touched are saved; everything else keeps its hand-written values.
+ * Colors are full 50–950 scales; the readable label color for each fill (white or the darkest
+ * neutral) is picked for you and saved into themes.css.
  */
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import BaseButton from '@/components/BaseButton.vue'
@@ -11,16 +13,23 @@ import BaseBadge from '@/components/BaseBadge.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import SearchBar from '@/patterns/SearchBar.vue'
 import EmptyState from '@/patterns/EmptyState.vue'
+import PaletteRow from '../parts/PaletteRow.vue'
 import { badgeTones, buttonVariants } from '../mocks/components'
+import { paletteScales } from '../mocks/foundations'
 import { isHex } from '../setup/color'
 import { checkContrast, type ContrastResult } from '../setup/contrast'
 import {
   FONT_PRESETS,
   MONO_PRESETS,
   SCALE_RATIOS,
+  HARMONIES,
+  BRAND_SCALES,
   choicesFrom,
-  tokensFor,
+  generate,
+  harmony,
   type ChoiceGroup,
+  type Harmony,
+  type ThemeName,
   type DesignChoices,
   type Tokens,
 } from '../setup/generate'
@@ -35,11 +44,23 @@ const saving = ref(false)
 const search = ref('')
 const sample = ref('Ada Lovelace')
 
-const pending = computed(() => tokensFor(dirty, choices))
+const pending = computed(() => generate(dirty, choices))
+const pendingCount = computed(
+  () =>
+    Object.keys(pending.value.tokens).length +
+    Object.keys(pending.value.themes.light).length +
+    Object.keys(pending.value.themes.dark).length,
+)
 
 function touch(group: ChoiceGroup) {
   dirty.add(group)
-  if (group === 'brand' && choices.neutralTint === 'brand') dirty.add('neutral')
+  if (group === 'primary' && choices.neutralTint === 'primary') dirty.add('neutral')
+}
+
+function suggest(kind: Harmony) {
+  Object.assign(choices, harmony(choices.primary, kind))
+  touch('secondary')
+  touch('accent')
 }
 
 async function load() {
@@ -60,21 +81,41 @@ onMounted(async () => {
   }
 })
 
-// Live preview: put the pending values on <html>, where the semantic tokens resolve.
-let previewed: string[] = []
+// Live preview: a <style> appended after the foundations, so its rules win at equal specificity.
+// The light block skips a dark <html> (as :root alone would also match it).
+const PREVIEW_SELECTORS: Record<ThemeName, string> = {
+  light: ":root:not([data-theme='dark']), [data-theme='light']",
+  dark: "[data-theme='dark']",
+}
+const version = ref(0)
+let previewEl: HTMLStyleElement | null = null
 function clearPreview() {
-  for (const name of previewed) document.documentElement.style.removeProperty(name)
-  previewed = []
+  previewEl?.remove()
+  previewEl = null
+}
+function rule(selector: string, tokens: Tokens) {
+  const body = Object.entries(tokens)
+    .map(([name, value]) => `  ${name}: ${value};`)
+    .join('\n')
+  return body ? `${selector} {\n${body}\n}\n` : ''
 }
 watch(
   pending,
-  (tokens) => {
-    clearPreview()
-    for (const [name, value] of Object.entries(tokens)) {
-      document.documentElement.style.setProperty(name, value)
+  ({ tokens, themes }) => {
+    const css =
+      rule(':root', tokens) +
+      rule(PREVIEW_SELECTORS.light, themes.light) +
+      rule(PREVIEW_SELECTORS.dark, themes.dark)
+    if (!css) clearPreview()
+    else {
+      previewEl ??= document.head.appendChild(document.createElement('style'))
+      previewEl.dataset.designSetupPreview = ''
+      previewEl.textContent = css
     }
-    previewed = Object.keys(tokens)
-    void nextTick(measure)
+    void nextTick(() => {
+      measure()
+      version.value++
+    })
   },
   { deep: true },
 )
@@ -116,12 +157,13 @@ async function save() {
     const res = await fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Design-Setup': '1' },
-      body: JSON.stringify({ tokens: pending.value }),
+      body: JSON.stringify({ tokens: pending.value.tokens, themes: pending.value.themes }),
     })
     const body = (await res.json()) as { applied?: string[]; error?: string }
     if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`)
     await load()
     dirty.clear()
+    clearPreview()
     status.value = {
       kind: 'ok',
       text:
@@ -151,26 +193,47 @@ const presetOf = (list: { value: string }[], value: string) =>
       </p>
 
       <fieldset class="setup__group">
-        <legend>Brand color</legend>
-        <label class="setup__field">
-          <span>Primary</span>
+        <legend>Brand colors</legend>
+        <label v-for="name in BRAND_SCALES" :key="name" class="setup__field">
+          <span class="setup__cap">{{ name }}</span>
           <span class="setup__color">
-            <input v-model="choices.brand" type="color" @input="touch('brand')" />
-            <code>{{ choices.brand }}</code>
+            <input v-model="choices[name]" type="color" @input="touch(name)" />
+            <code>{{ choices[name] }}</code>
           </span>
         </label>
-        <p class="ds-muted">The 300–600 shades are derived from it in OKLCH.</p>
+        <div class="setup__suggest">
+          <span class="ds-muted">Suggest secondary + accent from the primary:</span>
+          <div class="ds-row">
+            <BaseButton
+              v-for="h in HARMONIES"
+              :key="h.value"
+              variant="outline"
+              size="sm"
+              @click="suggest(h.value)"
+            >
+              {{ h.label }}
+            </BaseButton>
+          </div>
+        </div>
+        <p class="ds-muted">
+          Each color becomes a 50–950 scale in OKLCH, with the color itself at 500. Use the primary
+          for the main actions, the secondary for supporting ones and the accent sparingly, for
+          highlights (roughly 60 / 30 / 10 with the neutrals).
+        </p>
       </fieldset>
 
       <fieldset class="setup__group">
         <legend>Neutrals</legend>
+        <p class="ds-muted">
+          A touch of hue in the grays makes the darkest one a rich black rather than flat #000.
+        </p>
         <label class="setup__field">
           <span>Tint</span>
           <select v-model="choices.neutralTint" @change="touch('neutral')">
             <option value="neutral">Neutral gray</option>
             <option value="cool">Cool</option>
             <option value="warm">Warm</option>
-            <option value="brand">Tinted with the brand</option>
+            <option value="primary">Tinted with the primary</option>
           </select>
         </label>
       </fieldset>
@@ -288,7 +351,13 @@ const presetOf = (list: { value: string }[], value: string) =>
 
       <div class="setup__actions">
         <BaseButton type="submit" :disabled="!dirty.size || saving">
-          {{ saving ? 'Saving…' : `Save ${dirty.size ? `(${[...dirty].join(', ')})` : ''}` }}
+          {{
+            saving
+              ? 'Saving…'
+              : dirty.size
+                ? `Save ${pendingCount} tokens (${[...dirty].join(', ')})`
+                : 'Save'
+          }}
         </BaseButton>
         <BaseButton variant="ghost" :disabled="!dirty.size" @click="reset"
           >Discard changes</BaseButton
@@ -304,6 +373,16 @@ const presetOf = (list: { value: string }[], value: string) =>
     </form>
 
     <aside class="setup__preview">
+      <div class="ds-card">
+        <h3 class="setup__title">Palette</h3>
+        <PaletteRow
+          v-for="row in paletteScales"
+          :key="row.name"
+          :name="row.name"
+          :tokens="row.tokens"
+          :version="version"
+        />
+      </div>
       <div
         v-for="theme in ['light', 'dark']"
         :key="theme"
@@ -399,6 +478,14 @@ const presetOf = (list: { value: string }[], value: string) =>
   background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
+}
+.setup__cap {
+  text-transform: capitalize;
+}
+.setup__suggest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 .setup__color {
   display: flex;

@@ -3,7 +3,7 @@
  * COMPONENT (layer 2) — pure: props + emit only.
  * Showcased in src/design-system/tabs/ComponentsTab.vue.
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
+export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'outline' | 'ghost' | 'danger'
 export type ButtonSize = 'sm' | 'md'
 
 withDefaults(
@@ -70,11 +70,25 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
   background: var(--color-primary-hover);
 }
 .base-button--secondary {
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+.base-button--secondary:not(:disabled):hover {
+  background: var(--color-secondary-hover);
+}
+.base-button--accent {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.base-button--accent:not(:disabled):hover {
+  background: var(--color-accent-hover);
+}
+.base-button--outline {
   background: var(--color-surface);
   border-color: var(--color-border);
   color: var(--color-text);
 }
-.base-button--secondary:not(:disabled):hover {
+.base-button--outline:not(:disabled):hover {
   border-color: var(--color-primary);
 }
 .base-button--ghost {

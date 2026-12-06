@@ -18,7 +18,7 @@ const emit = defineEmits<{ action: [] }>()
     <div class="empty-state__icon" aria-hidden="true">∅</div>
     <h3 class="empty-state__title">{{ title }}</h3>
     <p v-if="description" class="empty-state__description">{{ description }}</p>
-    <BaseButton v-if="actionLabel" variant="secondary" @click="emit('action')">
+    <BaseButton v-if="actionLabel" variant="outline" @click="emit('action')">
       {{ actionLabel }}
     </BaseButton>
   </section>

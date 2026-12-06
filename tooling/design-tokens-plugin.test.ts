@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { applyTokens, rootTokens, validate } from './design-tokens-plugin'
+import {
+  applyThemeTokens,
+  applyTokens,
+  rootTokens,
+  themeTokens,
+  validate,
+  validateThemes,
+} from './design-tokens-plugin'
 
 const CSS = `/* header */
 :root {
@@ -59,5 +66,33 @@ describe('design-tokens plugin', () => {
     ['color', 'red'],
   ])('rejects %s: %s', (name, value) => {
     expect(() => validate({ [name]: value })).toThrow()
+  })
+
+  const THEMES = `:root,
+[data-theme='light'] {
+  --color-on-accent: var(--color-neutral-0);
+  --color-accent: var(--color-accent-500);
+}
+
+[data-theme='dark'] {
+  --color-on-accent: var(--color-neutral-0);
+}
+`
+
+  it('rewrites a semantic token in one theme only', () => {
+    const { css, applied } = applyThemeTokens(THEMES, 'dark', {
+      '--color-on-accent': 'var(--color-neutral-950)',
+    })
+    expect(applied).toEqual(['--color-on-accent'])
+    expect(themeTokens(css, 'dark')['--color-on-accent']).toBe('var(--color-neutral-950)')
+    expect(themeTokens(css, 'light')['--color-on-accent']).toBe('var(--color-neutral-0)')
+  })
+
+  it('lets theme tokens point only at palette tokens', () => {
+    expect(() =>
+      validateThemes({ light: { '--color-on-accent': 'var(--color-neutral-950)' } }),
+    ).not.toThrow()
+    expect(() => validateThemes({ light: { '--color-on-accent': '#000000' } })).toThrow()
+    expect(() => validateThemes({ sepia: {} })).toThrow()
   })
 })

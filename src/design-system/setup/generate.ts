@@ -2,15 +2,22 @@
  * Turns the few choices made in the Setup tab into concrete foundation tokens.
  * Every generated name already exists in src/foundations/*.css: the setup changes values,
  * never the token set, so components and the board keep working.
+ *
+ * Palettes are full 50–950 scales in OKLCH: the chosen color sits at 500, lighter steps climb
+ * towards white and darker ones towards a near-black of the same hue, with chroma easing off
+ * at both ends so tints don't turn neon and shades don't turn muddy.
  */
-import { hexToOklch, oklchToHex, shade } from './color'
+import { contrast, hexToOklch, oklchToHex, shade } from './color'
 
-export type NeutralTint = 'neutral' | 'cool' | 'warm' | 'brand'
+export type NeutralTint = 'neutral' | 'cool' | 'warm' | 'primary'
 export type Density = 'compact' | 'comfortable' | 'spacious'
 export type ShadowStyle = 'flat' | 'soft' | 'strong'
+export type Harmony = 'analogous' | 'complementary' | 'split' | 'triadic'
 
 export interface DesignChoices {
-  brand: string
+  primary: string
+  secondary: string
+  accent: string
   neutralTint: NeutralTint
   success: string
   warning: string
@@ -28,9 +35,29 @@ export interface DesignChoices {
 }
 
 export type ChoiceGroup =
-  'brand' | 'neutral' | 'status' | 'fonts' | 'type' | 'radius' | 'density' | 'shadows'
+  | 'primary'
+  | 'secondary'
+  | 'accent'
+  | 'neutral'
+  | 'status'
+  | 'fonts'
+  | 'type'
+  | 'radius'
+  | 'density'
+  | 'shadows'
 
 export type Tokens = Record<string, string>
+export type ThemeName = 'light' | 'dark'
+
+/** Raw tokens (tokens.css, typography.css) and per-theme semantic values (themes.css). */
+export interface Generated {
+  tokens: Tokens
+  themes: Record<ThemeName, Tokens>
+}
+
+export const SCALE_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const
+export const BRAND_SCALES = ['primary', 'secondary', 'accent'] as const
+export type BrandScale = (typeof BRAND_SCALES)[number]
 
 export const FONT_PRESETS: { label: string; value: string }[] = [
   {
@@ -81,45 +108,88 @@ export const SCALE_RATIOS = [
   { label: 'Perfect fourth (1.333)', value: 1.333 },
 ]
 
-/** OKLCH lightness of each neutral step (500 keeps muted text at AA on light surfaces). */
-const NEUTRAL_STEPS: [step: number, lightness: number][] = [
-  [50, 0.977],
-  [100, 0.94],
-  [300, 0.83],
-  [500, 0.53],
-  [700, 0.37],
-  [900, 0.21],
+export const HARMONIES: { value: Harmony; label: string }[] = [
+  { value: 'analogous', label: 'Analogous' },
+  { value: 'complementary', label: 'Complementary' },
+  { value: 'split', label: 'Split complementary' },
+  { value: 'triadic', label: 'Triadic' },
 ]
 
-const TINTS: Record<Exclude<NeutralTint, 'brand'>, { c: number; h: number }> = {
+const round = (n: number, digits = 3) => Number(n.toFixed(digits))
+const rem = (px: number) => `${round(px / 16)}rem`
+
+// ── Palettes ───────────────────────────────────────────────────────────────
+
+/** How far each step moves from the seed towards white (lighter) or near-black (darker). */
+const LIGHTER: Record<number, { t: number; c: number }> = {
+  400: { t: 0.18, c: 0.95 },
+  300: { t: 0.4, c: 0.8 },
+  200: { t: 0.62, c: 0.55 },
+  100: { t: 0.82, c: 0.3 },
+  50: { t: 0.93, c: 0.15 },
+}
+const DARKER: Record<number, { t: number; c: number }> = {
+  600: { t: 0.17, c: 0.95 },
+  700: { t: 0.36, c: 0.85 },
+  800: { t: 0.55, c: 0.72 },
+  900: { t: 0.75, c: 0.6 },
+  950: { t: 0.88, c: 0.5 },
+}
+const WHITE_L = 0.975
+const BLACK_L = 0.2
+
+/** A full 50–950 scale with `seed` at 500. */
+export function scale(name: string, seed: string): Tokens {
+  const base = hexToOklch(seed)
+  const out: Tokens = {}
+  for (const step of SCALE_STEPS) {
+    let color = base
+    const up = LIGHTER[step]
+    const down = DARKER[step]
+    if (up) color = { l: base.l + (WHITE_L - base.l) * up.t, c: base.c * up.c, h: base.h }
+    if (down) color = { l: base.l - (base.l - BLACK_L) * down.t, c: base.c * down.c, h: base.h }
+    out[`--color-${name}-${step}`] = oklchToHex(color)
+  }
+  return out
+}
+
+/** OKLCH lightness of each neutral step; 500 keeps muted text at AA on light surfaces. */
+const NEUTRAL_L: Record<number, number> = {
+  50: 0.985,
+  100: 0.967,
+  200: 0.922,
+  300: 0.87,
+  400: 0.71,
+  500: 0.53,
+  600: 0.45,
+  700: 0.37,
+  800: 0.28,
+  900: 0.21,
+  950: 0.15,
+}
+
+const TINTS: Record<Exclude<NeutralTint, 'primary'>, { c: number; h: number }> = {
   neutral: { c: 0.004, h: 286 },
   cool: { c: 0.014, h: 250 },
   warm: { c: 0.012, h: 70 },
 }
 
-const round = (n: number, digits = 3) => Number(n.toFixed(digits))
-const rem = (px: number) => `${round(px / 16)}rem`
-
-export function neutralTokens(choices: DesignChoices): Tokens {
-  const tint =
-    choices.neutralTint === 'brand'
-      ? { c: 0.016, h: hexToOklch(choices.brand).h }
-      : TINTS[choices.neutralTint]
-  const out: Tokens = { '--color-neutral-0': '#ffffff' }
-  for (const [step, l] of NEUTRAL_STEPS) {
-    out[`--color-neutral-${step}`] = oklchToHex({ l, c: tint.c, h: tint.h })
-  }
-  return out
+function tintOf(choices: DesignChoices) {
+  return choices.neutralTint === 'primary'
+    ? { c: 0.018, h: hexToOklch(choices.primary).h }
+    : TINTS[choices.neutralTint]
 }
 
-export function brandTokens(choices: DesignChoices): Tokens {
-  const seed = choices.brand
-  return {
-    '--color-brand-300': shade(seed, 0.2, 0.75),
-    '--color-brand-400': shade(seed, 0.1, 0.9),
-    '--color-brand-500': oklchToHex(hexToOklch(seed)),
-    '--color-brand-600': shade(seed, -0.07),
+/** Grays carry a whisper of a hue, so the darkest one is a "rich black", never #000. */
+export function neutralTokens(choices: DesignChoices): Tokens {
+  const tint = tintOf(choices)
+  const out: Tokens = { '--color-neutral-0': '#ffffff' }
+  for (const step of SCALE_STEPS) {
+    // Less chroma near white, so light surfaces stay clean.
+    const c = tint.c * (step <= 100 ? 0.6 : 1)
+    out[`--color-neutral-${step}`] = oklchToHex({ l: NEUTRAL_L[step]!, c, h: tint.h })
   }
+  return out
 }
 
 export function statusTokens(choices: DesignChoices): Tokens {
@@ -131,6 +201,50 @@ export function statusTokens(choices: DesignChoices): Tokens {
   }
   return out
 }
+
+/** Secondary and accent colors that sit well with the primary (same lightness, rotated hue). */
+export function harmony(primary: string, kind: Harmony): { secondary: string; accent: string } {
+  const base = hexToOklch(primary)
+  const turn = (deg: number, chroma = 1) =>
+    oklchToHex({ l: base.l, c: base.c * chroma, h: (base.h + deg + 360) % 360 })
+  const [s, a] = {
+    analogous: [-30, 35],
+    complementary: [180, 150],
+    split: [150, 210],
+    triadic: [120, 240],
+  }[kind]
+  return { secondary: turn(s, 0.9), accent: turn(a, 1.1) }
+}
+
+// ── Theme pairing ──────────────────────────────────────────────────────────
+
+/** The fill step each theme uses (themes.css maps --color-X onto it). */
+const BRAND_FILL: Record<ThemeName, number> = { light: 500, dark: 300 }
+const STATUS_FILL: Record<ThemeName, number> = { light: 500, dark: 400 }
+
+/** Picks the more readable label color (white or the darkest neutral) for a fill. */
+function onColor(fill: string, darkest: string): string {
+  return contrast(fill, '#ffffff') >= contrast(fill, darkest)
+    ? 'var(--color-neutral-0)'
+    : 'var(--color-neutral-950)'
+}
+
+function labelTokens(
+  name: string,
+  palette: Tokens,
+  choices: DesignChoices,
+  fill: Record<ThemeName, number>,
+) {
+  const darkest = neutralTokens(choices)['--color-neutral-950']!
+  const themes = { light: {} as Tokens, dark: {} as Tokens }
+  for (const theme of ['light', 'dark'] as const) {
+    const color = palette[`--color-${name}-${fill[theme]}`]!
+    themes[theme][`--color-on-${name}`] = onColor(color, darkest)
+  }
+  return themes
+}
+
+// ── Other groups ───────────────────────────────────────────────────────────
 
 export function typeTokens(choices: DesignChoices): Tokens {
   const { baseSize: base, scaleRatio: r } = choices
@@ -164,32 +278,65 @@ export function densityTokens(choices: DesignChoices): Tokens {
 
 const SHADOW_FACTOR: Record<ShadowStyle, number> = { flat: 0, soft: 1, strong: 1.8 }
 
+/** Shadows are tinted with the darkest neutral rather than pure black: softer, more natural. */
 export function shadowTokens(choices: DesignChoices): Tokens {
   const f = SHADOW_FACTOR[choices.shadows]
   if (f === 0) return { '--shadow-sm': 'none', '--shadow-md': 'none', '--shadow-lg': 'none' }
-  const a = (alpha: number) => round(alpha * f, 2)
+  const ink = (percent: number) =>
+    `color-mix(in oklab, var(--color-neutral-950) ${round(percent * f, 1)}%, transparent)`
   return {
-    '--shadow-sm': `0 1px 2px rgb(0 0 0 / ${a(0.06)})`,
-    '--shadow-md': `0 4px 12px rgb(0 0 0 / ${a(0.1)})`,
-    '--shadow-lg': `0 12px 32px rgb(0 0 0 / ${a(0.16)})`,
+    '--shadow-sm': `0 1px 2px ${ink(6)}`,
+    '--shadow-md': `0 4px 12px ${ink(10)}`,
+    '--shadow-lg': `0 12px 32px ${ink(16)}`,
   }
 }
 
-const GENERATORS: Record<ChoiceGroup, (choices: DesignChoices) => Tokens> = {
-  brand: brandTokens,
-  neutral: neutralTokens,
-  status: statusTokens,
-  fonts: (c) => ({ '--font-sans': c.fontSans, '--font-mono': c.fontMono }),
-  type: typeTokens,
-  radius: radiusTokens,
-  density: densityTokens,
-  shadows: shadowTokens,
-}
+// ── Assembly ───────────────────────────────────────────────────────────────
 
 /** Tokens for the given groups only: untouched groups keep their hand-written values. */
-export function tokensFor(groups: Iterable<ChoiceGroup>, choices: DesignChoices): Tokens {
-  const out: Tokens = {}
-  for (const group of groups) Object.assign(out, GENERATORS[group](choices))
+export function generate(groups: Iterable<ChoiceGroup>, choices: DesignChoices): Generated {
+  const out: Generated = { tokens: {}, themes: { light: {}, dark: {} } }
+  const add = (tokens: Tokens, themes?: Record<ThemeName, Tokens>) => {
+    Object.assign(out.tokens, tokens)
+    if (themes) {
+      Object.assign(out.themes.light, themes.light)
+      Object.assign(out.themes.dark, themes.dark)
+    }
+  }
+  for (const group of groups) {
+    switch (group) {
+      case 'primary':
+      case 'secondary':
+      case 'accent': {
+        const palette = scale(group, choices[group])
+        add(palette, labelTokens(group, palette, choices, BRAND_FILL))
+        break
+      }
+      case 'neutral':
+        add(neutralTokens(choices))
+        break
+      case 'status': {
+        const tokens = statusTokens(choices)
+        add(tokens, labelTokens('danger', tokens, choices, STATUS_FILL))
+        break
+      }
+      case 'fonts':
+        add({ '--font-sans': choices.fontSans, '--font-mono': choices.fontMono })
+        break
+      case 'type':
+        add(typeTokens(choices))
+        break
+      case 'radius':
+        add(radiusTokens(choices))
+        break
+      case 'density':
+        add(densityTokens(choices))
+        break
+      case 'shadows':
+        add(shadowTokens(choices))
+        break
+    }
+  }
   return out
 }
 
@@ -205,20 +352,19 @@ export function choicesFrom(current: Tokens): DesignChoices {
   const space4 = px(current['--space-4'], 16)
   const density: Density = space4 < 15 ? 'compact' : space4 > 17 ? 'spacious' : 'comfortable'
   const md = current['--shadow-md'] ?? ''
-  const shadows: ShadowStyle =
-    md === 'none'
-      ? 'flat'
-      : Number(/\/\s*([\d.]+)\)/.exec(md)?.[1] ?? 0.1) > 0.14
-        ? 'strong'
-        : 'soft'
+  const shadowStrength = Number(/([\d.]+)%/.exec(md)?.[1] ?? 10)
+  const shadows: ShadowStyle = md === 'none' ? 'flat' : shadowStrength > 14 ? 'strong' : 'soft'
   const base = px(current['--text-md'], 16)
   const lg = px(current['--text-lg'], base * 1.125)
   const ratio = SCALE_RATIOS.reduce((best, r) =>
     Math.abs(r.value - lg / base) < Math.abs(best.value - lg / base) ? r : best,
   ).value
+  const primary = hex('--color-primary-500', '#4f46e5')
   return {
-    brand: hex('--color-brand-500', '#4f46e5'),
-    neutralTint: 'neutral',
+    primary,
+    secondary: hex('--color-secondary-500', '#0e7490'),
+    accent: hex('--color-accent-500', '#f59e0b'),
+    neutralTint: tintFrom(hex('--color-neutral-500', '#6e6e78'), primary),
     success: hex('--color-success-500', '#16a34a'),
     warning: hex('--color-warning-500', '#d97706'),
     danger: hex('--color-danger-500', '#dc2626'),
@@ -230,4 +376,13 @@ export function choicesFrom(current: Tokens): DesignChoices {
     density,
     shadows,
   }
+}
+
+/** Reads the neutral tint back from the mid gray's hue and chroma. */
+function tintFrom(gray: string, primary: string): NeutralTint {
+  const { c, h } = hexToOklch(gray)
+  if (c < 0.008) return 'neutral'
+  const distance = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b))
+  if (distance(h, hexToOklch(primary).h) < 15) return 'primary'
+  return h > 30 && h < 130 ? 'warm' : 'cool'
 }

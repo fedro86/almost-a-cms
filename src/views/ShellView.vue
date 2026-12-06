@@ -41,9 +41,7 @@ function navigate(id: string) {
     <template #header>
       <div class="shell-header">
         <strong>almost-a-cms</strong>
-        <BaseButton variant="secondary" size="sm" @click="toggleTheme"
-          >Theme: {{ theme }}</BaseButton
-        >
+        <BaseButton variant="outline" size="sm" @click="toggleTheme">Theme: {{ theme }}</BaseButton>
       </div>
     </template>
 
