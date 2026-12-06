@@ -76,6 +76,9 @@ Then end your turn and wait. Don't poll the files.
    running unless they ask you to stop it.
 4. With Nuxt UI: tell the user that Claude Code asks to approve the project's MCP servers
    (`nuxt-ui`, `context7`) the next time it starts in this folder, and that a restart is needed
-   for this session to use them.
+   for this session to use them. Context7 works without a key; for higher limits they can get a
+   free key at https://context7.com/dashboard and run `<pm> run context7:key` **in their own
+   terminal** (hidden input, stored in their local Claude Code config, never in the repo). Never
+   ask them to paste the key into this chat.
 5. Mention `/modify-design` for later adjustments and `<pm> run new -- <kind> <Name>` for new
    components.

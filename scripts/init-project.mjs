@@ -71,6 +71,14 @@ if (args.description !== undefined) pkg.description = args.description
 const pm = args.pm
 if (!MANAGERS.includes(pm)) fail(`Unknown package manager "${pm}" (${MANAGERS.join(', ')}).`)
 
+/** npm commands in docs and scripts, rewritten for the chosen package manager. */
+const swap = (text) =>
+  pm === 'npm'
+    ? text
+    : text
+        .replace(/(?<![\w-])npm (run|install)\b/g, `${pm} $1`)
+        .replace(/(?<![\w-])npx /g, `${EXEC[pm]} `)
+
 let version
 if (pm !== 'npm') {
   const others = Object.values(LOCKFILES).filter(
@@ -85,11 +93,6 @@ if (pm !== 'npm') {
   })
   if (probe.status !== 0) fail(`${pm} is not installed. Install it first:\n  ${INSTALL_HINT[pm]}`)
   version = probe.stdout.trim()
-
-  const swap = (text) =>
-    text
-      .replace(/(?<![\w-])npm (run|install)\b/g, `${pm} $1`)
-      .replace(/(?<![\w-])npx /g, `${EXEC[pm]} `)
 
   // package.json scripts and the git hook
   for (const [key, script] of Object.entries(pkg.scripts)) pkg.scripts[key] = swap(script)
@@ -142,7 +145,8 @@ if (ui !== 'none') {
     const target = file.slice(dir.length + 1)
     if (target !== 'agents-section.md') stage(target, read(file))
   }
-  const section = read(`${dir}/agents-section.md`)
+  pkg.scripts['context7:key'] = 'node scripts/context7-key.mjs'
+  const section = swap(read(`${dir}/agents-section.md`))
   for (const doc of ['CLAUDE.md', 'AGENTS.md'])
     stage(doc, `${current(doc).trimEnd()}\n\n${section}`)
 
