@@ -6,7 +6,7 @@ almost-a-cms is an opinionated Vue 3 + Vite + TypeScript + [Nuxt UI](https://ui.
 with dependencies that point one way only. A dev-only **`/design-system` board** renders every
 layer from the real code, with static mocks, so humans and agents can see the whole system at a
 glance without keeping Figma files in sync by hand. The layer rules are written down for agents
-(`CLAUDE.md`, `AGENTS.md`, `.cursor/rules/`) and checked automatically by dependency-cruiser.
+(`AGENTS.md`) and checked automatically by dependency-cruiser.
 
 This is the first step of the project; the plan is to share it later as an open-source stack.
 
@@ -29,7 +29,7 @@ src/
 ├── App.vue
 ├── router.ts               # buildRoutes(isDev) + createAppRouter()
 ├── router.test.ts          # board present in dev routes, absent in prod routes
-├── __tests__/              # guard tests: board sync, agent-docs sync
+├── __tests__/              # guard tests: board sync, contrast, agent docs
 ├── foundations/            # tokens.css, typography.css, themes.css, nuxt-ui.css (bridge)
 ├── components/             # our own components (empty at start)
 ├── patterns/               # SearchBar.vue, EmptyState.vue, AppNav.vue
@@ -56,9 +56,9 @@ views  ──▶  layouts  ──▶  patterns  ──▶  components  ──▶
 4. **Keep the board in sync.** Any new or changed token, component, pattern or layout must show up in the matching tab under `src/design-system/tabs/`, with all main variants and states, using mocks from `src/design-system/mocks/`.
 5. **The board is dev-only.** No production code imports `src/design-system/`, except the dev-only lazy route in `src/router.ts`.
 
-The full rules for agents are in [`CLAUDE.md`](./CLAUDE.md), which is the single source of truth.
-[`AGENTS.md`](./AGENTS.md) and [`.cursor/rules/design-system.mdc`](./.cursor/rules/design-system.mdc)
-restate the same rules for other tools.
+The full rules for agents are in [`AGENTS.md`](./AGENTS.md), the single source of truth. Claude Code
+(v2.1.277 or later), Cursor and Codex all read it natively, so there is no `CLAUDE.md`: Claude Code
+would read that instead (a guard test refuses one).
 
 ## The `/design-system` board
 
@@ -105,7 +105,7 @@ Without Claude Code: `node scripts/init-project.mjs --name my-app --pm pnpm`, th
 
 ## Harness for agents
 
-The rules in `CLAUDE.md` are enforced at three moments:
+The rules in `AGENTS.md` are enforced at three moments:
 
 - **While editing** — `.claude/settings.json` registers a Claude Code PostToolUse hook (`scripts/agent-check.mjs`). After each edit under `src/` it runs dependency-cruiser, ESLint and Stylelint and sends violations back to the agent.
 - **On commit** — `simple-git-hooks` runs `npm run check` (installed by `npm install` via `prepare`).
@@ -113,7 +113,7 @@ The rules in `CLAUDE.md` are enforced at three moments:
 
 Guard tests turn the "keep in sync" rules into failures with actionable messages:
 `src/__tests__/board-sync.test.ts` (every token, component, pattern, layout and view is on the board),
-`src/__tests__/agent-docs.test.ts` (`AGENTS.md` and the Cursor rule match `CLAUDE.md`)
+`src/__tests__/agent-docs.test.ts` (`AGENTS.md` stays the only agent rules file)
 and `src/__tests__/contrast.test.ts` (text and controls meet WCAG AA in both themes).
 
 ## Why dependency-cruiser for boundaries

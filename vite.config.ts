@@ -15,7 +15,7 @@ export default defineConfig({
   // designTokensPlugin is dev-server only: it lets the board's Setup tab save tokens.
   plugins: [
     vue(),
-    // Nuxt UI (CLAUDE.md > Nuxt UI): write <UButton>, <UInput>... as in its docs, no import needed.
+    // Nuxt UI (AGENTS.md > Nuxt UI): write <UButton>, <UInput>... as in its docs, no import needed.
     // Only U* components and Nuxt UI composables (useToast, ...) are auto-imported: our own
     // components keep explicit imports (`dirs: []`), so dependency-cruiser still sees every edge.
     // No router or color mode inside Nuxt UI (pure layers; the theme is useTheme()).

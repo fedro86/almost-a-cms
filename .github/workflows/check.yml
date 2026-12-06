@@ -20,6 +20,6 @@ jobs:
       - name: Board is not in the production bundle
         run: |
           if grep -rq "Design System Board" dist/; then
-            echo "::error::The /design-system board leaked into dist/. See CLAUDE.md > The board is dev-only."
+            echo "::error::The /design-system board leaked into dist/. See AGENTS.md > The board is dev-only."
             exit 1
           fi

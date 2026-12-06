@@ -98,14 +98,9 @@ if (pm !== 'npm') {
   pkg.packageManager = `${pm}@${version}`
 
   // Docs, scaffolder and source comments
-  const textFiles = [
-    'CLAUDE.md',
-    'AGENTS.md',
-    'README.md',
-    '.cursor/rules/design-system.mdc',
-    ...walk('scripts'),
-    ...walk('src'),
-  ].filter((f) => existsSync(join(ROOT, f)) && join(ROOT, f) !== SELF)
+  const textFiles = ['AGENTS.md', 'README.md', ...walk('scripts'), ...walk('src')].filter(
+    (f) => existsSync(join(ROOT, f)) && join(ROOT, f) !== SELF,
+  )
   for (const file of textFiles) {
     const before = current(file)
     const after = swap(before)
@@ -208,7 +203,7 @@ function workflow(manager) {
     '      - name: Board is not in the production bundle',
     '        run: |',
     '          if grep -rq "Design System Board" dist/; then',
-    '            echo "::error::The /design-system board leaked into dist/. See CLAUDE.md > The board is dev-only."',
+    '            echo "::error::The /design-system board leaked into dist/. See AGENTS.md > The board is dev-only."',
     '            exit 1',
     '          fi',
     '',

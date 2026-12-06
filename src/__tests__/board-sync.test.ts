@@ -1,6 +1,6 @@
 /**
  * Guard: the /design-system board must show every token, component, pattern, layout and view
- * (CLAUDE.md > Keep the board in sync). Each failure message says exactly what to add where.
+ * (AGENTS.md > Keep the board in sync). Each failure message says exactly what to add where.
  * Tip: `npm run new -- <component|pattern|layout|view> <Name>` scaffolds a file already wired in.
  */
 import { readdirSync, statSync } from 'node:fs'

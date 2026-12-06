@@ -15,7 +15,7 @@ const PURE_LAYERS = [
 ]
 
 const PURITY_HINT =
-  'components/, patterns/ and layouts/ are pure (CLAUDE.md > Purity rules): take the value as a ' +
+  'components/, patterns/ and layouts/ are pure (AGENTS.md > Purity rules): take the value as a ' +
   'prop or emit an event, and let a view do the side effect.'
 
 const restrictedGlobals = [

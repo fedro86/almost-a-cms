@@ -59,7 +59,7 @@ if (/\.(css|vue)$/.test(rel)) {
 if (failures.length) {
   console.error(
     `Architecture check failed after editing ${rel}. Fix these before continuing ` +
-      `(rules: CLAUDE.md):\n\n${failures.join('\n\n')}`,
+      `(rules: AGENTS.md):\n\n${failures.join('\n\n')}`,
   )
   process.exit(2)
 }

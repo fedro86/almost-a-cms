@@ -8,7 +8,7 @@
  * src/design-system/ is a dev-only viewer: it may import the layers, but production code
  * must never import it (the single exception is the dev-only lazy route in src/router.ts).
  *
- * Canonical rules: CLAUDE.md. Run with `npm run lint:boundaries`.
+ * Canonical rules: AGENTS.md. Run with `npm run lint:boundaries`.
  */
 
 const SRC = '^src/'

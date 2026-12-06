@@ -1,42 +1,23 @@
 /**
- * Guard: CLAUDE.md is the source of truth for agent rules. AGENTS.md and
- * .cursor/rules/design-system.mdc must restate its "Design System rules" word for word, and the
- * two restatements must share the same "In short" summary.
+ * Guard: AGENTS.md is the only agent rules file. Claude Code reads AGENTS.md only when no
+ * CLAUDE.md exists in the project, and Cursor and Codex read AGENTS.md too, so a CLAUDE.md (or
+ * a copy of the rules elsewhere) would hide or fork the rules.
  */
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { read } from '@/__tests__/helpers'
+import { ROOT, read } from '@/__tests__/helpers'
 
-const MIRRORS = ['AGENTS.md', '.cursor/rules/design-system.mdc']
-
-/** The body of a `## heading` section, up to the next heading of level 2 or 3. */
-function section(raw: string, heading: string): string {
-  // Normalise CRLF checkouts (e.g. Windows with core.autocrlf) before matching headings.
-  const markdown = raw.replace(/\r\n/g, '\n')
-  const start = markdown.indexOf(`\n## ${heading}\n`)
-  if (start === -1) return ''
-  const body = markdown.slice(start + heading.length + 5)
-  const end = body.search(/\n#{2,3} /)
-  return (end === -1 ? body : body.slice(0, end)).trim()
-}
-
-const canonicalRules = section(read('CLAUDE.md'), 'Design System rules')
-
-describe('agent rule files', () => {
-  it('CLAUDE.md has a "Design System rules" section', () => {
-    expect(canonicalRules).toMatch(/^1\. /)
+describe('agent rules', () => {
+  it('AGENTS.md has a numbered "Design System rules" section', () => {
+    expect(read('AGENTS.md')).toMatch(/\n## Design System rules\n\n1\. /)
   })
 
-  it.each(MIRRORS)('%s restates the CLAUDE.md rules word for word', (file) => {
+  it.each(['CLAUDE.md', '.claude/CLAUDE.md'])('there is no %s', (file) => {
     expect(
-      section(read(file), 'Design System rules'),
-      `${file} is out of sync with CLAUDE.md. Copy the "## Design System rules" list from ` +
-        'CLAUDE.md into it (CLAUDE.md wins).',
-    ).toBe(canonicalRules)
-  })
-
-  it('AGENTS.md and the Cursor rule share the same "In short" summary', () => {
-    const [agents, cursor] = MIRRORS.map((file) => section(read(file), 'In short'))
-    expect(agents).not.toBe('')
-    expect(cursor, 'Copy the "## In short" section of AGENTS.md into the Cursor rule.').toBe(agents)
+      existsSync(join(ROOT, file)),
+      `${file} exists: Claude Code would read it instead of AGENTS.md. Move its content into ` +
+        'AGENTS.md and delete it (personal notes go in ~/.claude/CLAUDE.md).',
+    ).toBe(false)
   })
 })

@@ -13,7 +13,7 @@ to ask before you work.
 
 ## Rules
 
-Follow `CLAUDE.md`. In short:
+Follow `AGENTS.md`. In short:
 
 - Change **tokens**, not components: `src/foundations/tokens.css` (raw palette, spacing, radii,
   shadows), `typography.css` (fonts, type scale), `themes.css` (semantic mapping per theme).
@@ -25,7 +25,7 @@ Follow `CLAUDE.md`. In short:
   not that mapping. When the request is about one component alone ("only buttons rounder"),
   change its theme in the `ui` option of `vite.config.ts` (Nuxt UI's per-component theming),
   using semantic utilities, never a literal value. Look up the component's theme keys first with
-  the `nuxt-ui` MCP server, and Tailwind utilities with `context7` (see `CLAUDE.md` > Nuxt UI
+  the `nuxt-ui` MCP server, and Tailwind utilities with `context7` (see `AGENTS.md` > Nuxt UI
   and docs for agents), not from memory.
 - Text must stay readable: `src/__tests__/contrast.test.ts` checks the pairs in
   `src/design-system/setup/contrast.ts` (AA) in both themes.
