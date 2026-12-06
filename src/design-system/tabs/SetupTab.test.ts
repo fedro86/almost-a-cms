@@ -97,6 +97,32 @@ describe('SetupTab', () => {
     expect(sent.themes.light['--color-on-accent']).toBe('var(--color-neutral-950)')
   })
 
+  it('applies a font pairing, previews it and installs its web fonts on save', async () => {
+    const fetch = mockServer()
+    const wrapper = mount(SetupTab)
+    await flushPromises()
+
+    const pairing = wrapper.findAll('button').find((b) => b.text() === 'Fraunces + Inter')!
+    await pairing.trigger('click')
+    await flushPromises()
+    expect(preview()).toContain("--font-heading: 'Fraunces Variable'")
+    expect(wrapper.text()).toContain('Consumer apps, landing pages')
+    // The preview loads the web fonts; production gets them from the installed packages.
+    const links = [...document.querySelectorAll<HTMLLinkElement>('link[data-design-setup-font]')]
+    expect(links.map((l) => l.href)).toContain(
+      'https://cdn.jsdelivr.net/npm/@fontsource-variable/fraunces@5/index.css',
+    )
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    const post = fetch.mock.calls.find(([, init]) => init?.method === 'POST')
+    const sent = JSON.parse(String(post?.[1]?.body))
+    expect(sent.tokens['--weight-heading']).toBe('600')
+    expect(sent.fonts).toEqual(['@fontsource-variable/fraunces', '@fontsource-variable/inter'])
+    wrapper.unmount()
+    expect(document.querySelector('link[data-design-setup-font]')).toBeNull()
+  })
+
   it('removes the live preview when the tab closes', async () => {
     mockServer()
     const wrapper = mount(SetupTab)

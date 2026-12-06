@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import PaletteRow from '../parts/PaletteRow.vue'
+import SemanticColors from '../parts/SemanticColors.vue'
+import TypeSpecimen from '../parts/TypeSpecimen.vue'
+import { familyName, fontByStack } from '../setup/fonts'
 import {
   paletteScales,
-  colorTokens,
-  typeScale,
   fontWeights,
   spacingTokens,
   radiusTokens,
@@ -16,12 +17,30 @@ import {
 
 // Resolved values of the reference tokens (the board is dev-only, so it may read the DOM).
 const resolved = ref<Record<string, string>>({})
+const FAMILIES = [
+  { token: '--font-heading', role: 'Headings', className: 'family--heading' },
+  { token: '--font-sans', role: 'Body text and interface', className: 'family--body' },
+  { token: '--font-mono', role: 'Code', className: 'family--mono' },
+]
 onMounted(() => {
   const style = getComputedStyle(document.documentElement)
-  resolved.value = Object.fromEntries(
-    referenceTokens.flatMap((g) => g.tokens).map((t) => [t, style.getPropertyValue(t).trim()]),
-  )
+  const tokens = [
+    ...referenceTokens.flatMap((g) => g.tokens),
+    ...FAMILIES.map((f) => f.token),
+    '--leading-normal',
+    '--leading-tight',
+  ]
+  resolved.value = Object.fromEntries(tokens.map((t) => [t, style.getPropertyValue(t).trim()]))
 })
+
+const GUIDELINES = [
+  'Two families at most: one for headings, one for text (the code font aside).',
+  'Pair by contrast (a serif with a sans) or use one family; avoid two similar sans or two similar serifs.',
+  'Body text at 16px or more, in lines of 45–75 characters.',
+  'Body line height 1.4–1.6; headings tighter (1.1–1.25).',
+  'Large sans headings read better slightly tighter: letter-spacing -0.01em to -0.02em.',
+  'Build hierarchy with size and weight first, color last.',
+]
 </script>
 
 <template>
@@ -38,27 +57,53 @@ onMounted(() => {
         :name="row.name"
         :tokens="row.tokens"
       />
-      <h3>Semantic colors (theme-aware)</h3>
-      <div class="ds-grid">
-        <div v-for="token in colorTokens.semantic" :key="token" class="ds-card swatch">
-          <div class="swatch__chip" :style="{ background: `var(${token})` }" />
-          <span class="ds-label">{{ token }}</span>
-        </div>
-      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Semantic colors</h2>
+      <p class="ds-muted">
+        What components use (src/foundations/themes.css): each role in both themes, with the palette
+        step every token points to and the contrast of the text it carries (AA needs 4.5).
+      </p>
+      <SemanticColors />
     </section>
 
     <section class="ds-section">
       <h2>Typography</h2>
-      <div v-for="step in typeScale" :key="step.token" class="type-row">
-        <span class="ds-label">{{ step.token }}</span>
-        <span :style="{ fontSize: `var(${step.token})` }">{{ step.sample }}</span>
+      <p class="ds-muted">
+        Families, scale and rhythm (src/foundations/typography.css). Change them in the Setup tab,
+        which suggests pairings and checks them.
+      </p>
+      <div class="families">
+        <div v-for="f in FAMILIES" :key="f.token" class="ds-card family" :class="f.className">
+          <span class="ds-label">{{ f.role }} · {{ f.token }}</span>
+          <strong class="family__name">{{
+            fontByStack(resolved[f.token] ?? '')?.label ?? familyName(resolved[f.token] ?? '')
+          }}</strong>
+          <span class="family__aa">Aa</span>
+          <span class="family__glyphs">ABCDEFGHIJKLMNOPQRSTUVWXYZ</span>
+          <span class="family__glyphs">abcdefghijklmnopqrstuvwxyz 0123456789</span>
+        </div>
       </div>
-      <h3>Weights</h3>
+
+      <h3>In use</h3>
+      <div class="ds-card"><TypeSpecimen /></div>
+
+      <h3>Weight, rhythm and spacing</h3>
       <div class="ds-row">
         <span v-for="w in fontWeights" :key="w" :style="{ fontWeight: `var(${w})` }">
           {{ w }}
         </span>
       </div>
+      <p class="ds-muted">
+        Line height: body {{ resolved['--leading-normal'] }}, headings
+        {{ resolved['--leading-tight'] }}. Heading letter-spacing: <code>--tracking-heading</code>.
+      </p>
+
+      <h3>Guidelines</h3>
+      <ul class="guidelines">
+        <li v-for="g in GUIDELINES" :key="g">{{ g }}</li>
+      </ul>
     </section>
 
     <section class="ds-section">
@@ -128,16 +173,44 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.swatch {
+.families {
+  margin-top: var(--space-3);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-3);
+}
+.family {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2);
+  gap: var(--space-1);
+  overflow: hidden;
 }
-.swatch__chip {
-  height: 48px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
+.family--heading {
+  font-family: var(--font-heading);
+}
+.family--body {
+  font-family: var(--font-sans);
+}
+.family--mono {
+  font-family: var(--font-mono);
+}
+.family__name {
+  font-size: var(--text-lg);
+}
+.family__aa {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+}
+.family__glyphs {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+.guidelines {
+  margin: 0;
+  list-style: disc;
+  padding-left: var(--space-6);
+  line-height: var(--leading-normal);
 }
 .type-row {
   display: grid;

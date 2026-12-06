@@ -16,7 +16,7 @@ to ask before you work.
 Follow `AGENTS.md`. In short:
 
 - Change **tokens**, not components: `src/foundations/tokens.css` (raw palette, spacing, radii,
-  shadows), `typography.css` (fonts, type scale), `themes.css` (semantic mapping per theme).
+  shadows), `typography.css` (fonts, heading weight and tracking, type scale, line height), `fonts.css` (web font imports; add the `@fontsource-variable/*` package as a dependency first), `themes.css` (semantic mapping per theme).
 - Components use semantic tokens only. If no semantic token fits, add one in `themes.css`
   (both themes), then use it.
 - A new or renamed token must be added to `src/design-system/mocks/foundations.ts`

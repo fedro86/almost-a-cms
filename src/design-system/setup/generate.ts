@@ -8,6 +8,7 @@
  * at both ends so tints don't turn neon and shades don't turn muddy.
  */
 import { contrast, hexToOklch, oklchToHex } from './color'
+import { fontById } from './fonts'
 
 export type NeutralTint = 'neutral' | 'cool' | 'warm' | 'primary'
 export type Density = 'compact' | 'comfortable' | 'spacious'
@@ -22,8 +23,16 @@ export interface DesignChoices {
   success: string
   warning: string
   danger: string
+  /** Body text stack (--font-sans). */
   fontSans: string
+  /** Heading stack (--font-heading). */
+  fontHeading: string
   fontMono: string
+  headingWeight: number
+  /** Letter-spacing of headings, e.g. -0.02em. */
+  headingTracking: string
+  /** Body line height (--leading-normal). */
+  leading: number
   /** Body text size in px. */
   baseSize: number
   /** Ratio between two steps of the type scale. */
@@ -58,47 +67,6 @@ export interface Generated {
 export const SCALE_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const
 export const BRAND_SCALES = ['primary', 'secondary', 'accent'] as const
 export type BrandScale = (typeof BRAND_SCALES)[number]
-
-export const FONT_PRESETS: { label: string; value: string }[] = [
-  {
-    label: 'System UI',
-    value: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-  },
-  {
-    label: 'Neo-grotesque',
-    value: "Inter, Roboto, 'Helvetica Neue', 'Arial Nova', 'Nimbus Sans', Arial, sans-serif",
-  },
-  {
-    label: 'Humanist',
-    value: "Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', source-sans-pro, sans-serif",
-  },
-  {
-    label: 'Geometric',
-    value: "Avenir, Montserrat, Corbel, 'URW Gothic', source-sans-pro, sans-serif",
-  },
-  {
-    label: 'Rounded',
-    value:
-      "ui-rounded, 'Hiragino Maru Gothic ProN', Quicksand, Comfortaa, Manjari, 'Arial Rounded MT', Calibri, sans-serif",
-  },
-  {
-    label: 'Transitional serif',
-    value: "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif",
-  },
-  {
-    label: 'Old-style serif',
-    value: "'Iowan Old Style', 'Palatino Linotype', 'URW Palladio L', P052, serif",
-  },
-]
-
-export const MONO_PRESETS: { label: string; value: string }[] = [
-  { label: 'System mono', value: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' },
-  {
-    label: 'Monospace code',
-    value:
-      "ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace",
-  },
-]
 
 export const SCALE_RATIOS = [
   { label: 'Minor second (1.067)', value: 1.067 },
@@ -377,10 +345,16 @@ export function generate(groups: Iterable<ChoiceGroup>, choices: DesignChoices):
         break
       }
       case 'fonts':
-        add({ '--font-sans': choices.fontSans, '--font-mono': choices.fontMono })
+        add({
+          '--font-sans': choices.fontSans,
+          '--font-heading': choices.fontHeading,
+          '--font-mono': choices.fontMono,
+          '--weight-heading': String(choices.headingWeight),
+          '--tracking-heading': choices.headingTracking,
+        })
         break
       case 'type':
-        add(typeTokens(choices))
+        add({ ...typeTokens(choices), '--leading-normal': String(choices.leading) })
         break
       case 'radius':
         add(radiusTokens(choices))
@@ -424,8 +398,13 @@ export function choicesFrom(current: Tokens): DesignChoices {
     success: hex('--color-success-500', '#16a34a'),
     warning: hex('--color-warning-500', '#d97706'),
     danger: hex('--color-danger-500', '#dc2626'),
-    fontSans: current['--font-sans'] || FONT_PRESETS[0]!.value,
-    fontMono: current['--font-mono'] || MONO_PRESETS[0]!.value,
+    fontSans: current['--font-sans'] || fontById('system-sans')!.stack,
+    fontHeading:
+      current['--font-heading'] || current['--font-sans'] || fontById('system-sans')!.stack,
+    fontMono: current['--font-mono'] || fontById('system-mono')!.stack,
+    headingWeight: Number(current['--weight-heading']) || 700,
+    headingTracking: current['--tracking-heading'] || '0em',
+    leading: Number(current['--leading-normal']) || 1.5,
     baseSize: base,
     scaleRatio: ratio,
     radius: px(current['--radius-md'], 8),
