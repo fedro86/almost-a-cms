@@ -9,13 +9,16 @@ import AuthLayout from '@/layouts/AuthLayout.vue'
     <section class="ds-section">
       <h2>AppShellLayout</h2>
       <p class="ds-muted">
-        Slots: header, sidebar, default, footer. Drag the frame corner to resize; below 768px the
-        sidebar stacks above main.
+        Nuxt UI dashboard (UDashboardGroup, UDashboardSidebar, UDashboardPanel, UDashboardNavbar).
+        Slots: brand, sidebar, title, actions, default, footer. Drag the frame corner to resize; on
+        small screens the sidebar becomes a slide-over, opened from the navbar.
       </p>
       <div class="ds-frame">
         <AppShellLayout>
-          <template #header><div class="ds-placeholder">#header</div></template>
+          <template #brand><div class="ds-placeholder">#brand</div></template>
           <template #sidebar><div class="ds-placeholder tall">#sidebar</div></template>
+          <template #title><span class="ds-placeholder">#title</span></template>
+          <template #actions><span class="ds-placeholder">#actions</span></template>
           <div class="ds-placeholder tall">#default (main)</div>
           <template #footer><div class="ds-placeholder">#footer</div></template>
         </AppShellLayout>

@@ -3,7 +3,7 @@
  * Every <U*> component used in src/ must be shown in ComponentsTab.vue (board-sync.test.ts),
  * and so must every component of our own in src/components/.
  */
-import type { BadgeProps, ButtonProps } from '@nuxt/ui'
+import type { BadgeProps, ButtonProps, NavigationMenuItem } from '@nuxt/ui'
 
 /** Our brand colors first, then neutral and the status colors. */
 export const colors = [
@@ -33,3 +33,20 @@ export const badgeVariants = [
   'soft',
   'subtle',
 ] as const satisfies BadgeProps['variant'][]
+
+export const mockMenu: NavigationMenuItem[] = [
+  { label: 'Dashboard', icon: 'i-lucide-layout-dashboard', to: '#dashboard', active: true },
+  { label: 'Settings', icon: 'i-lucide-settings', to: '#settings' },
+  { label: 'Disabled', icon: 'i-lucide-lock', to: '#disabled', disabled: true },
+]
+
+export const mockTableColumns = [
+  { accessorKey: 'title', header: 'Title' },
+  { accessorKey: 'status', header: 'Status' },
+]
+
+export const mockTableRows: { title: string; status: string; color: BadgeProps['color'] }[] = [
+  { title: 'Welcome post', status: 'published', color: 'success' },
+  { title: 'Pricing page', status: 'draft', color: 'warning' },
+  { title: 'Old launch notes', status: 'archived', color: 'neutral' },
+]

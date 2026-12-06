@@ -23,6 +23,8 @@ export default defineConfig({
       components: { dirs: [] },
       router: false,
       colorMode: false,
+      // Icons (i-lucide-*) are bundled at build time from @iconify-json/lucide: no runtime fetch.
+      icon: { clientBundle: { scan: true } },
       // Our three brand colors; the values come from our tokens (src/foundations/nuxt-ui.css).
       theme: { colors: ['primary', 'secondary', 'accent', 'info', 'success', 'warning', 'error'] },
       ui: {

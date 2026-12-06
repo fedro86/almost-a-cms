@@ -17,8 +17,8 @@ const { theme, toggleTheme } = useTheme()
 
 /** Sidebar entries: `id` is the route name. */
 const sections = [
-  { id: 'dashboard', label: 'Dashboard' },
-  { id: 'settings', label: 'Settings' },
+  { id: 'dashboard', label: 'Dashboard', icon: 'i-lucide-layout-dashboard' },
+  { id: 'settings', label: 'Settings', icon: 'i-lucide-settings' },
   // @scaffold:nav (keep this marker: `npm run new -- view` adds entries above it)
 ]
 
@@ -30,6 +30,8 @@ const navItems = computed<NavItem[]>(() =>
   })),
 )
 
+const title = computed(() => sections.find((s) => s.id === route.name)?.label ?? '')
+
 function navigate(id: string) {
   void router.push({ name: id })
 }
@@ -37,17 +39,20 @@ function navigate(id: string) {
 
 <template>
   <AppShellLayout>
-    <template #header>
-      <div class="shell-header">
-        <strong>almost-a-cms</strong>
-        <UButton color="neutral" variant="outline" size="sm" @click="toggleTheme">
-          Theme: {{ theme }}
-        </UButton>
-      </div>
-    </template>
-
+    <template #brand><strong>almost-a-cms</strong></template>
     <template #sidebar>
       <AppNav :items="navItems" @navigate="navigate" />
+    </template>
+
+    <template #title>{{ title }}</template>
+    <template #actions>
+      <UButton
+        color="neutral"
+        variant="ghost"
+        :icon="theme === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'"
+        :aria-label="`Theme: ${theme}`"
+        @click="toggleTheme"
+      />
     </template>
 
     <RouterView />
@@ -55,11 +60,3 @@ function navigate(id: string) {
     <template #footer>Demo data: a local stub API and an in-memory store, no backend.</template>
   </AppShellLayout>
 </template>
-
-<style scoped>
-.shell-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-</style>

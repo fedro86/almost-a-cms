@@ -311,7 +311,6 @@ import EmptyState from '@/patterns/EmptyState.vue'
 
 <template>
   <section>
-    <h1>${title}</h1>
     <EmptyState title="Nothing here yet" description="TODO: build the ${title} screen." />
   </section>
 </template>
@@ -322,7 +321,11 @@ import EmptyState from '@/patterns/EmptyState.vue'
       '@scaffold:routes',
       `{ path: '${slug}', name: '${slug}', component: () => import('@/views/${name}.vue') },`,
     )
-    insertAbove('src/views/ShellView.vue', '@scaffold:nav', `{ id: '${slug}', label: '${title}' },`)
+    insertAbove(
+      'src/views/ShellView.vue',
+      '@scaffold:nav',
+      `{ id: '${slug}', label: '${title}', icon: 'i-lucide-file' },`,
+    )
     insertAbove(
       'src/design-system/mocks/views.ts',
       '@scaffold:views',

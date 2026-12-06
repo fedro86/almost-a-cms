@@ -41,7 +41,8 @@ describe('board: Nuxt UI components', () => {
       return entry.endsWith('.vue') ? [path] : []
     })
   const used = new Map<string, string>()
-  for (const dir of ['src/components', 'src/patterns', 'src/layouts', 'src/views']) {
+  // Layouts are shown whole in the Layouts tab, Nuxt UI skeleton included.
+  for (const dir of ['src/components', 'src/patterns', 'src/views']) {
     for (const file of appFiles(dir)) {
       for (const [, tag] of read(file).matchAll(/<(U[A-Z]\w*)/g)) {
         if (!used.has(tag!)) used.set(tag!, file)

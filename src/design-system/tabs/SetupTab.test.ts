@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import USlider from '@nuxt/ui/components/Slider.vue'
 import SetupTab from './SetupTab.vue'
 
 const TOKENS = {
@@ -34,6 +35,15 @@ afterEach(() => {
   document.querySelectorAll('style[data-design-setup-preview]').forEach((el) => el.remove())
 })
 
+/** Moves the corner-radius slider (the one that goes up to 20px). */
+async function setRadius(wrapper: ReturnType<typeof mount>, value: number) {
+  const slider = wrapper
+    .findAllComponents(USlider)
+    .find((s) => (s.props() as { max?: number }).max === 20)!
+  slider.vm.$emit('update:modelValue', value)
+  await flushPromises()
+}
+
 const preview = () => document.querySelector('style[data-design-setup-preview]')?.textContent ?? ''
 
 describe('SetupTab', () => {
@@ -41,7 +51,7 @@ describe('SetupTab', () => {
     mockServer()
     const wrapper = mount(SetupTab)
     await flushPromises()
-    expect(wrapper.get('input[type="color"]').element).toHaveProperty('value', '#4f46e5')
+    expect(wrapper.get('input[name="color-primary"]').element).toHaveProperty('value', '#4f46e5')
     expect(wrapper.get('button[type="submit"]').attributes()).toHaveProperty('disabled')
   })
 
@@ -50,8 +60,10 @@ describe('SetupTab', () => {
     const wrapper = mount(SetupTab)
     await flushPromises()
 
-    await wrapper.get('input[type="range"][max="20"]').setValue('12')
+    await setRadius(wrapper, 12)
     expect(preview()).toContain('--radius-md: 12px;')
+    // Scoped to the preview column: the controls keep the saved look.
+    expect(preview()).toContain('.setup__preview {')
 
     await wrapper.get('form').trigger('submit')
     await flushPromises()
@@ -72,8 +84,9 @@ describe('SetupTab', () => {
     const wrapper = mount(SetupTab)
     await flushPromises()
 
-    const accent = wrapper.findAll('input[type="color"]')[2]!
+    const accent = wrapper.get('input[name="color-accent"]')
     await accent.setValue('#facc15')
+    await accent.trigger('change')
     expect(preview()).toContain('--color-accent-500: #facc15;')
 
     await wrapper.get('form').trigger('submit')
@@ -88,7 +101,7 @@ describe('SetupTab', () => {
     mockServer()
     const wrapper = mount(SetupTab)
     await flushPromises()
-    await wrapper.get('input[type="range"][max="20"]').setValue('2')
+    await setRadius(wrapper, 2)
     expect(preview()).toContain('--radius-md: 2px;')
     wrapper.unmount()
     expect(preview()).toBe('')

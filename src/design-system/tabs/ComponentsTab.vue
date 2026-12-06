@@ -4,7 +4,15 @@
  * components from src/components/. Look up a component's API with the nuxt-ui MCP server.
  */
 import { ref } from 'vue'
-import { badgeVariants, buttonSizes, buttonVariants, colors } from '../mocks/components'
+import {
+  badgeVariants,
+  buttonSizes,
+  buttonVariants,
+  colors,
+  mockMenu,
+  mockTableColumns,
+  mockTableRows,
+} from '../mocks/components'
 // @scaffold:imports
 
 const clicks = ref(0)
@@ -81,6 +89,26 @@ const on = ref(true)
       </div>
     </section>
 
+    <section class="ds-section">
+      <h2>UNavigationMenu</h2>
+      <p class="ds-muted">Vertical, as in AppNav: plain links, one active.</p>
+      <UNavigationMenu :items="mockMenu" orientation="vertical" class="components-tab__menu" />
+    </section>
+
+    <section class="ds-section">
+      <h2>UTable</h2>
+      <p class="ds-muted">With a badge cell, and loading and empty states.</p>
+      <UTable :data="mockTableRows" :columns="mockTableColumns">
+        <template #status-cell="{ row }">
+          <UBadge :color="row.original.color" variant="soft">{{ row.original.status }}</UBadge>
+        </template>
+      </UTable>
+      <div class="ds-grid components-tab__inputs">
+        <UTable :data="[]" :columns="mockTableColumns" loading />
+        <UTable :data="[]" :columns="mockTableColumns" empty="No rows" />
+      </div>
+    </section>
+
     <!-- @scaffold:sections -->
   </div>
 </template>
@@ -88,6 +116,9 @@ const on = ref(true)
 <style scoped>
 .components-tab__label {
   min-width: 6rem;
+}
+.components-tab__menu {
+  max-width: var(--size-sidebar);
 }
 .components-tab__inputs {
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

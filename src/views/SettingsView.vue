@@ -22,7 +22,6 @@ function save() {
 
 <template>
   <section>
-    <h1>Settings</h1>
     <form class="settings-form" @submit.prevent="save">
       <UFormField
         label="Display name"

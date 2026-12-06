@@ -22,7 +22,7 @@ into five layers, and a dev-only `/design-system` board renders every layer from
 | 1 | Foundations | `src/foundations/` | Tokens only: colors, typography, spacing, radii, shadows, z-index, breakpoints, themes. No logic. | nothing in `src/` |
 | 2 | Components | `src/components/` | Nuxt UI (`U*`) is the component library, usable in every layer. This folder holds only our own presentational components, for what Nuxt UI lacks (empty at start). | foundations, components |
 | 3 | Patterns | `src/patterns/` | Composed UX blocks built from Nuxt UI and our components (`SearchBar`, `EmptyState`, `AppNav`). | components, foundations |
-| 4 | Layouts | `src/layouts/` | Spatial skeletons built with `<slot>`; no business data (`AppShellLayout`, `AuthLayout`). | patterns, components, foundations |
+| 4 | Layouts | `src/layouts/` | Spatial skeletons built with `<slot>`, on Nuxt UI's layout components where they fit; no business data (`AppShellLayout` on `UDashboardGroup`, `AuthLayout`). | patterns, components, foundations |
 | 5 | Views | `src/views/` | Routed screens (`ShellView` parent + child screens); the only layer that wires router, stores, services and composables. | every layer above, `stores/`, `services/`, `composables/` |
 
 Dependencies point one way only:
@@ -87,7 +87,7 @@ Every rule above is checked by a tool. Each error message names the rule and the
 | No globals (`window`, `fetch`, `localStorage`, ...), `<RouterLink>` or `$route` in pure layers | ESLint (`eslint.config.ts`, `app/pure-layers`) |
 | Tokens only, no raw palette outside foundations | Stylelint (`stylelint.config.mjs`, `npm run lint:styles`) |
 | No raw palette or arbitrary-value utility classes (`bg-red-500`, `p-[13px]`) | ESLint (`app/token-classes`) |
-| Board shows every token, component (ours and every `U*` used), pattern, layout and view | `src/__tests__/board-sync.test.ts` |
+| Board shows every token, component (ours, and every `U*` used in components, patterns and views), pattern, layout and view | `src/__tests__/board-sync.test.ts` |
 | Text and controls readable (WCAG AA) in both themes | `src/__tests__/contrast.test.ts` (pairs in `src/design-system/setup/contrast.ts`) |
 | `AGENTS.md` stays the only agent rules file (no `CLAUDE.md`) | `src/__tests__/agent-docs.test.ts` |
 | Board absent from production | `src/router.test.ts` + CI grep of `dist/` |
@@ -140,6 +140,7 @@ The stack is fixed: Vue 3 + Vite + TypeScript, with [Nuxt UI](https://ui.nuxt.co
   - `nuxt-ui` (official, <https://ui.nuxt.com/mcp>) for components, their Tailwind classes and theming: `search-components`, `get-component`, `get-component-metadata`, `search-documentation`, `list-examples`. Without MCP, read <https://ui.nuxt.com/llms.txt> and the raw page it links (`https://ui.nuxt.com/raw/docs/components/<name>.md`).
   - `context7` (<https://mcp.context7.com/mcp>) for Vue and for the rest of Tailwind CSS v4: `resolve-library-id` (e.g. "vue", "tailwindcss"), then `query-docs`. It works without an API key, with lower rate limits. To use a key (free at <https://context7.com/dashboard>), the user runs `npm run context7:key` in their own terminal: it adds a local-scope `context7` entry with the key, which Claude Code prefers over the keyless one in `.mcp.json` (local > project > user), stored outside the repository. Never put a key in `.mcp.json` or `.cursor/mcp.json`, and never ask the user to paste one into the chat.
   - Vue has no official MCP server. Its docs index for agents is <https://vuejs.org/llms.txt> (each page also has a `.md` version).
+- **Icons**: `i-lucide-*` names (`<UButton icon="i-lucide-settings">`, nav items' `icon`). They are bundled at build time from `@iconify-json/lucide` (`icon.clientBundle.scan` in `vite.config.ts`), so nothing is fetched at runtime; another collection needs its `@iconify-json/*` package first. Browse names at <https://icones.js.org/collection/lucide>.
 - **Colors**: `primary`, `secondary`, `accent`, `neutral`, `success`, `warning`, `error`. The look comes from our tokens: `src/foundations/nuxt-ui.css` maps Nuxt UI's `--ui-*` variables onto them, and `vite.config.ts` gives solid buttons and badges the label color of each fill (`--color-on-*`). Change tokens (or use the Setup tab), not the mapping.
 - **No raw Tailwind colors or arbitrary values** (`bg-red-500`, `text-[#fff]`, `p-[13px]`): ESLint refuses them. Semantic utilities (`text-muted`, `bg-elevated`, `text-primary`) and layout utilities (`flex`, `w-full`, `gap-2`) are fine.
 - **Pure layers stay pure.** Nuxt UI's router integration is off (`router: false`) and so is its color mode (`colorMode: false`): links are plain `href`s handled by views, and the theme is `useTheme()`.
