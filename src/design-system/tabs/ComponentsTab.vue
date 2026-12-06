@@ -32,17 +32,19 @@ const on = ref(true)
     <section class="ds-section">
       <h2>UButton</h2>
       <h3>color × variant</h3>
-      <div v-for="color in colors" :key="color" class="ds-row">
-        <span class="ds-label components-tab__label">{{ color }}</span>
-        <UButton
-          v-for="variant in buttonVariants"
-          :key="variant"
-          :color="color"
-          :variant="variant"
-          @click="clicks++"
-        >
-          {{ variant }}
-        </UButton>
+      <div class="ds-stack">
+        <div v-for="color in colors" :key="color" class="ds-row">
+          <span class="ds-label components-tab__label">{{ color }}</span>
+          <UButton
+            v-for="variant in buttonVariants"
+            :key="variant"
+            :color="color"
+            :variant="variant"
+            @click="clicks++"
+          >
+            {{ variant }}
+          </UButton>
+        </div>
       </div>
       <h3>size and states</h3>
       <div class="ds-row">
@@ -54,11 +56,13 @@ const on = ref(true)
 
     <section class="ds-section">
       <h2>UBadge</h2>
-      <div v-for="variant in badgeVariants" :key="variant" class="ds-row">
-        <span class="ds-label components-tab__label">{{ variant }}</span>
-        <UBadge v-for="color in colors" :key="color" :color="color" :variant="variant">
-          {{ color }}
-        </UBadge>
+      <div class="ds-stack">
+        <div v-for="variant in badgeVariants" :key="variant" class="ds-row">
+          <span class="ds-label components-tab__label">{{ variant }}</span>
+          <UBadge v-for="color in colors" :key="color" :color="color" :variant="variant">
+            {{ color }}
+          </UBadge>
+        </div>
       </div>
     </section>
 
