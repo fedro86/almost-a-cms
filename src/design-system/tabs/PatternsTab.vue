@@ -4,6 +4,8 @@ import SearchBar from '@/patterns/SearchBar.vue'
 import EmptyState from '@/patterns/EmptyState.vue'
 import AppNav from '@/patterns/AppNav.vue'
 import { mockSearchCorpus, mockNavItems } from '../mocks/patterns'
+import UserMenu from '@/patterns/UserMenu.vue'
+import { mockUser, mockUserActions } from '../mocks/patterns'
 // @scaffold:imports
 
 const query = ref('')
@@ -99,6 +101,28 @@ function onAction() {
       </div>
     </section>
 
+    <section class="ds-section">
+      <h2>UserMenu</h2>
+      <p class="ds-muted">
+        Avatar button (initials without a picture) opening the account menu: name and email, then
+        grouped actions, destructive ones in the error color. Emits <code>select(id)</code>. First:
+        avatar only, for top bars. Second: <code>show-name</code>, name and switcher chevron, for an
+        account block in a sidebar.
+      </p>
+      <div class="ds-row">
+        <UserMenu
+          :user="mockUser"
+          :actions="mockUserActions"
+          @select="(id) => log.unshift(`select(&quot;${id}&quot;)`)"
+        />
+        <UserMenu
+          :user="{ ...mockUser, name: 'Grace Hopper' }"
+          :actions="mockUserActions"
+          show-name
+          @select="(id) => log.unshift(`select(&quot;${id}&quot;)`)"
+        />
+      </div>
+    </section>
     <!-- @scaffold:sections -->
 
     <section class="ds-section">

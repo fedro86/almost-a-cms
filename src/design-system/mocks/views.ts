@@ -9,15 +9,21 @@ export const shellViews = [
   {
     name: 'ShellView',
     description:
-      'Parent route of every screen: AppShellLayout + AppNav + theme toggle, wired to the router.',
+      'Parent route of every screen: AppShellLayout + AppLogo + AppNav + theme toggle + UserMenu, wired to the router and the settings store.',
   },
 ]
 
 /** Routed screens, previewed in an iframe. */
 export const viewPreviews = [
   {
-    name: 'DashboardView',
+    name: 'HomeView',
     path: '/',
+    description:
+      'Start page: LayerStack, UButton links to the board (dev only) and the next steps, inside ShellView.',
+  },
+  {
+    name: 'DashboardView',
+    path: '/dashboard',
     description: 'SearchBar + EmptyState + UBadge inside ShellView, fed by the stub items API.',
   },
   {

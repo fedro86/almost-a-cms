@@ -16,7 +16,7 @@ This is the first step of the project; the plan is to share it later as an open-
 | - | ----- | ------ | ---------------- |
 | 1 | **Foundations** | `src/foundations/` | Design tokens as CSS custom properties: color palette, semantic colors, typography, spacing, radii, shadows, z-index, breakpoints, light/dark themes. No logic. |
 | 2 | **Components** | `src/components/` | Nuxt UI (`UButton`, `UInput`, ...) is used directly in every layer; this folder holds only our own components, for what Nuxt UI lacks. |
-| 3 | **Patterns** | `src/patterns/` | Composed UX blocks: `SearchBar`, `EmptyState`, `AppNav`. |
+| 3 | **Patterns** | `src/patterns/` | Composed UX blocks: `SearchBar`, `EmptyState`, `AppNav`, `UserMenu`. |
 | 4 | **Layouts** | `src/layouts/` | Page skeletons built only with `<slot>`: `AppShellLayout` (on Nuxt UI's dashboard components), `AuthLayout`. |
 | 5 | **Views** | `src/views/` | Routed screens that wire real data: `ShellView` (parent: header, nav, theme) with `DashboardView` and `SettingsView` as children. |
 
@@ -31,7 +31,7 @@ src/
 ├── router.test.ts          # board present in dev routes, absent in prod routes
 ├── __tests__/              # guard tests: board sync, contrast, agent docs
 ├── foundations/            # tokens.css, typography.css, themes.css, nuxt-ui.css (bridge)
-├── components/             # our own components (empty at start)
+├── components/             # our own components, for what Nuxt UI lacks (AppLogo, LayerStack)
 ├── patterns/               # SearchBar.vue, EmptyState.vue, AppNav.vue
 ├── layouts/                # AppShellLayout.vue, AuthLayout.vue
 ├── views/                  # ShellView.vue, DashboardView.vue, SettingsView.vue
@@ -100,6 +100,7 @@ Requires Node 22, 24 or ≥ 26 (see `.nvmrc`); dependency-cruiser does not run o
 1. On GitHub, **Use this template**, then clone the new repository.
 2. In Claude Code, run **`/init-design`**. It asks only for the package manager (npm, pnpm, yarn, bun), and the project name, sets them up (`scripts/init-project.mjs`), and opens the board's Setup tab, where you choose the look.
 3. Later, adjust with **`/modify-design <what to change>`**, or reopen the Setup tab.
+4. Design new screens and blocks with **`/design-ui <what to build>`**: it plans on your tokens and layers, builds with Nuxt UI and keeps the board in sync.
 
 Without Claude Code: `node scripts/init-project.mjs --name my-app --pm pnpm`, then `pnpm run dev` and open `/design-system?tab=setup`.
 

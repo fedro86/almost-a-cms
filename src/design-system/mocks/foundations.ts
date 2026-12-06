@@ -121,8 +121,9 @@ export const paletteScales = [
 ]
 
 /** Semantic colors (themes.css), grouped by what they are for. */
-export const semanticSurfaces = ['--color-bg', '--color-surface', '--color-border']
+export const semanticSurfaces = ['--color-bg', '--color-surface', '--color-border', '--color-shade']
 export const semanticText = ['--color-text', '--color-text-muted']
+export const semanticNav = ['--color-nav-bg', '--color-nav-active-bg']
 export const semanticFocus = '--color-focus-ring'
 
 export interface ColorRole {
@@ -195,6 +196,7 @@ export const typeScale = [
   { token: '--text-lg', sample: 'Lead paragraph' },
   { token: '--text-xl', sample: 'Section title' },
   { token: '--text-2xl', sample: 'Page title' },
+  { token: '--text-display', sample: 'Hero headline' },
 ]
 
 export const fontWeights = [
@@ -224,6 +226,7 @@ export const sizeTokens = ['--size-sidebar', '--size-content-narrow']
 export const referenceTokens = [
   { group: 'Font families', tokens: ['--font-sans', '--font-heading', '--font-mono'] },
   { group: 'Letter-spacing', tokens: ['--tracking-heading'] },
+  { group: 'Tint strength (per theme)', tokens: ['--tint-strength'] },
   { group: 'Line heights', tokens: ['--leading-tight', '--leading-normal'] },
   { group: 'Z-index', tokens: ['--z-base', '--z-sticky', '--z-overlay', '--z-modal'] },
   { group: 'Breakpoints (reference only)', tokens: ['--bp-sm', '--bp-md', '--bp-lg'] },

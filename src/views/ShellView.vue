@@ -9,14 +9,45 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppShellLayout from '@/layouts/AppShellLayout.vue'
 import AppNav, { type NavItem } from '@/patterns/AppNav.vue'
+import UserMenu, { type UserMenuAction } from '@/patterns/UserMenu.vue'
+import AppLogo from '@/components/AppLogo.vue'
+import { useSettingsStore } from '@/stores/settings'
 import { useTheme } from '@/composables/useTheme'
 
 const route = useRoute()
 const router = useRouter()
 const { theme, toggleTheme } = useTheme()
+const settings = useSettingsStore()
+const toast = useToast()
+
+// Demo account: the template has no authentication; wire your own session here.
+const user = computed(() => ({ name: settings.displayName, email: 'ada@example.com' }))
+const userActions: UserMenuAction[][] = [
+  [
+    { id: 'settings', label: 'Settings', icon: 'i-lucide-settings' },
+    // The board is dev-only: no menu entry in production.
+    ...(import.meta.env.DEV
+      ? [{ id: 'board', label: 'Design board', icon: 'i-lucide-layout-grid' }]
+      : []),
+  ],
+  [{ id: 'sign-out', label: 'Sign out', icon: 'i-lucide-log-out', danger: true }],
+]
+
+function onUserAction(id: string) {
+  if (id === 'settings') void router.push({ name: 'settings' })
+  else if (id === 'board') void router.push('/design-system')
+  else if (id === 'sign-out') {
+    toast.add({
+      title: 'No sign-in in this demo',
+      description: 'Connect your authentication in ShellView to make Sign out work.',
+      icon: 'i-lucide-info',
+    })
+  }
+}
 
 /** Sidebar entries: `id` is the route name. */
 const sections = [
+  { id: 'home', label: 'Home', icon: 'i-lucide-house' },
   { id: 'dashboard', label: 'Dashboard', icon: 'i-lucide-layout-dashboard' },
   { id: 'settings', label: 'Settings', icon: 'i-lucide-settings' },
   // @scaffold:nav (keep this marker: `npm run new -- view` adds entries above it)
@@ -39,7 +70,7 @@ function navigate(id: string) {
 
 <template>
   <AppShellLayout>
-    <template #brand><strong>almost-a-cms</strong></template>
+    <template #brand><AppLogo /></template>
     <template #sidebar>
       <AppNav :items="navItems" @navigate="navigate" />
     </template>
@@ -53,10 +84,9 @@ function navigate(id: string) {
         :aria-label="`Theme: ${theme}`"
         @click="toggleTheme"
       />
+      <UserMenu :user="user" :actions="userActions" @select="onUserAction" />
     </template>
 
     <RouterView />
-
-    <template #footer>Demo data: a local stub API and an in-memory store, no backend.</template>
   </AppShellLayout>
 </template>

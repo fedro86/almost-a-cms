@@ -9,6 +9,7 @@ import { nextTick, onMounted, ref, watch } from 'vue'
 const props = defineProps<{ version?: number }>()
 
 const SCALE = [
+  { token: '--text-display', role: 'Hero headline', heading: true },
   { token: '--text-2xl', role: 'Page title (h1)', heading: true },
   { token: '--text-xl', role: 'Section title (h2)', heading: true },
   { token: '--text-lg', role: 'Subsection (h3), lead', heading: true },
