@@ -13,6 +13,9 @@ import {
   mockTableColumns,
   mockTableRows,
 } from '../mocks/components'
+import AppLogo from '@/components/AppLogo.vue'
+import { appLogoSizes, mockLayers, mockAvatars, mockDropdownItems } from '../mocks/components'
+import LayerStack from '@/components/LayerStack.vue'
 // @scaffold:imports
 
 const clicks = ref(0)
@@ -113,6 +116,61 @@ const on = ref(true)
       </div>
     </section>
 
+    <section class="ds-section">
+      <h2>UAvatar</h2>
+      <p class="ds-muted">
+        Initials from <code>alt</code> when there is no picture, in three sizes.
+      </p>
+      <div class="ds-row">
+        <UAvatar v-for="a in mockAvatars" :key="a.alt" :alt="a.alt" :size="a.size" />
+        <UAvatar icon="i-lucide-user" size="md" />
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>UDropdownMenu</h2>
+      <p class="ds-muted">Grouped items, a disabled one and a destructive one. Click to open.</p>
+      <div class="ds-row">
+        <UDropdownMenu :items="mockDropdownItems">
+          <UButton color="neutral" variant="outline" icon="i-lucide-ellipsis">Actions</UButton>
+        </UDropdownMenu>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>UIcon</h2>
+      <p class="ds-muted">Lucide icons by name (<code>i-lucide-*</code>), bundled at build time.</p>
+      <div class="ds-row">
+        <UIcon name="i-lucide-house" />
+        <UIcon name="i-lucide-settings" />
+        <UIcon name="i-lucide-chevrons-up-down" />
+      </div>
+    </section>
+
+    <h2 class="ds-section">Our components</h2>
+
+    <section class="ds-section">
+      <h2>AppLogo</h2>
+      <p class="ds-muted">
+        Four tiles in the brand colors, the last one still outlined. With the wordmark in three
+        sizes, then the mark alone (for tight spaces and favicons).
+      </p>
+      <div class="ds-row">
+        <AppLogo v-for="size in appLogoSizes" :key="size" :size="size" />
+        <AppLogo :wordmark="false" size="lg" />
+      </div>
+    </section>
+    <section class="ds-section">
+      <h2>LayerStack</h2>
+      <p class="ds-muted">
+        Slabs from bottom to top, one tone each. Point at a legend row (or tab to it) to lift its
+        slab; the slabs settle on load unless reduced motion is on. Second copy: no animation.
+      </p>
+      <div class="ds-stack">
+        <LayerStack :layers="mockLayers" />
+        <LayerStack :layers="mockLayers.slice(0, 3)" :animated="false" />
+      </div>
+    </section>
     <!-- @scaffold:sections -->
   </div>
 </template>

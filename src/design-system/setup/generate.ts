@@ -259,6 +259,8 @@ export function typeTokens(choices: DesignChoices): Tokens {
     '--text-lg': rem(base * r),
     '--text-xl': rem(base * r ** 2),
     '--text-2xl': rem(base * r ** 3),
+    // Hero and landing headlines: a clear jump above the page title, whatever the ratio.
+    '--text-display': rem(base * r ** 3 * 1.75),
   }
 }
 

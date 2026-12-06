@@ -20,7 +20,12 @@ export function buildRoutes(isDev: boolean): RouteRecordRaw[] {
       path: '/',
       component: () => import('@/views/ShellView.vue'),
       children: [
-        { path: '', name: 'dashboard', component: () => import('@/views/DashboardView.vue') },
+        { path: '', name: 'home', component: () => import('@/views/HomeView.vue') },
+        {
+          path: 'dashboard',
+          name: 'dashboard',
+          component: () => import('@/views/DashboardView.vue'),
+        },
         { path: 'settings', name: 'settings', component: () => import('@/views/SettingsView.vue') },
         // @scaffold:routes (keep this marker: `npm run new -- view` adds child routes above it)
       ],

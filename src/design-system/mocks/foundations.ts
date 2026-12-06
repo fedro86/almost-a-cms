@@ -121,7 +121,7 @@ export const paletteScales = [
 ]
 
 /** Semantic colors (themes.css), grouped by what they are for. */
-export const semanticSurfaces = ['--color-bg', '--color-surface', '--color-border']
+export const semanticSurfaces = ['--color-bg', '--color-surface', '--color-border', '--color-shade']
 export const semanticText = ['--color-text', '--color-text-muted']
 export const semanticFocus = '--color-focus-ring'
 
@@ -195,6 +195,7 @@ export const typeScale = [
   { token: '--text-lg', sample: 'Lead paragraph' },
   { token: '--text-xl', sample: 'Section title' },
   { token: '--text-2xl', sample: 'Page title' },
+  { token: '--text-display', sample: 'Hero headline' },
 ]
 
 export const fontWeights = [

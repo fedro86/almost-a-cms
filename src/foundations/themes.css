@@ -11,6 +11,8 @@
   --color-bg: var(--color-neutral-0);
   --color-surface: var(--color-neutral-50);
   --color-border: var(--color-neutral-200);
+  /* Depth drawn in color (edges, cast shapes): the darkest neutral in both themes. */
+  --color-shade: var(--color-neutral-950);
   --color-text: var(--color-neutral-900);
   --color-text-muted: var(--color-neutral-500);
   --color-primary: var(--color-primary-500);
@@ -42,6 +44,8 @@
   --color-bg: var(--color-neutral-900);
   --color-surface: var(--color-neutral-800);
   --color-border: var(--color-neutral-700);
+  /* Depth drawn in color (edges, cast shapes): the darkest neutral in both themes. */
+  --color-shade: var(--color-neutral-950);
   --color-text: var(--color-neutral-50);
   --color-text-muted: var(--color-neutral-400);
   --color-primary: var(--color-primary-300);

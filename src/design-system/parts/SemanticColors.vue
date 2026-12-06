@@ -76,7 +76,9 @@ const tokensOf = (r: ColorRole) => [r.fill, r.hover, r.on, r.text].filter(Boolea
     <!-- Surfaces and text -->
     <div class="semantic__role">
       <strong>Surfaces and text</strong>
-      <span class="ds-muted">Page background, cards and panels, borders; body and muted text.</span>
+      <span class="ds-muted"
+        >Page background, cards and panels, borders, drawn depth (shade); body and muted text.</span
+      >
     </div>
     <div
       v-for="t in THEMES"
