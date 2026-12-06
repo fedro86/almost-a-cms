@@ -13,7 +13,7 @@ to ask before you work.
 
 ## Rules
 
-Follow `CLAUDE.md`. In short:
+Follow `AGENTS.md`. In short:
 
 - Change **tokens**, not components: `src/foundations/tokens.css` (raw palette, spacing, radii,
   shadows), `typography.css` (fonts, type scale), `themes.css` (semantic mapping per theme).
@@ -21,12 +21,12 @@ Follow `CLAUDE.md`. In short:
   (both themes), then use it.
 - A new or renamed token must be added to `src/design-system/mocks/foundations.ts`
   (`board-sync.test.ts` fails otherwise).
-- Edit a component's CSS only when the request is about that component alone ("only buttons
-  rounder"): add a semantic token for it rather than a literal value.
-- With Nuxt UI (`@nuxt/ui` in `package.json`): the components follow the tokens through
-  `src/foundations/nuxt-ui.css`, so change tokens, not that mapping. For anything about a
-  `U*` component or a Tailwind utility, look it up first with the `nuxt-ui` or `context7` MCP
-  server (see `CLAUDE.md` > Component library), not from memory.
+- Nuxt UI components follow the tokens through `src/foundations/nuxt-ui.css`: change tokens,
+  not that mapping. When the request is about one component alone ("only buttons rounder"),
+  change its theme in the `ui` option of `vite.config.ts` (Nuxt UI's per-component theming),
+  using semantic utilities, never a literal value. Look up the component's theme keys first with
+  the `nuxt-ui` MCP server, and Tailwind utilities with `context7` (see `AGENTS.md` > Nuxt UI
+  and docs for agents), not from memory.
 - Text must stay readable: `src/__tests__/contrast.test.ts` checks the pairs in
   `src/design-system/setup/contrast.ts` (AA) in both themes.
 

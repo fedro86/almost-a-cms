@@ -42,9 +42,7 @@ function onAction() {
   <div>
     <section class="ds-section">
       <h2>SearchBar</h2>
-      <p class="ds-muted">
-        BaseInput + BaseButton. Emits <code>search</code> and <code>clear</code>.
-      </p>
+      <p class="ds-muted">UInput + UButton. Emits <code>search</code> and <code>clear</code>.</p>
       <div class="ds-card">
         <SearchBar
           v-model="query"

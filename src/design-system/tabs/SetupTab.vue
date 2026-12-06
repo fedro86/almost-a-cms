@@ -8,13 +8,10 @@
  * neutral) is picked for you and saved into themes.css.
  */
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
-import BaseButton from '@/components/BaseButton.vue'
-import BaseBadge from '@/components/BaseBadge.vue'
-import BaseInput from '@/components/BaseInput.vue'
 import SearchBar from '@/patterns/SearchBar.vue'
 import EmptyState from '@/patterns/EmptyState.vue'
 import PaletteRow from '../parts/PaletteRow.vue'
-import { badgeTones, buttonVariants } from '../mocks/components'
+import { colors } from '../mocks/components'
 import { paletteScales } from '../mocks/foundations'
 import { isHex } from '../setup/color'
 import { checkContrast, type ContrastResult } from '../setup/contrast'
@@ -81,11 +78,14 @@ onMounted(async () => {
   }
 })
 
-// Live preview: a <style> appended after the foundations, so its rules win at equal specificity.
-// The light block skips a dark <html> (as :root alone would also match it).
+// Live preview: a <style> scoped to the preview column only, so the controls on the left keep the
+// saved look (an unreadable choice never hides the controls that fix it). The themed panels carry
+// [data-theme], where themes.css and nuxt-ui.css re-resolve the semantic tokens from the
+// overridden palette; the selectors below outrank theirs.
+const PREVIEW_SCOPE = '.setup__preview'
 const PREVIEW_SELECTORS: Record<ThemeName, string> = {
-  light: ":root:not([data-theme='dark']), [data-theme='light']",
-  dark: "[data-theme='dark']",
+  light: `${PREVIEW_SCOPE} [data-theme='light']`,
+  dark: `${PREVIEW_SCOPE} [data-theme='dark']`,
 }
 const version = ref(0)
 let previewEl: HTMLStyleElement | null = null
@@ -103,7 +103,7 @@ watch(
   pending,
   ({ tokens, themes }) => {
     const css =
-      rule(':root', tokens) +
+      rule(PREVIEW_SCOPE, tokens) +
       rule(PREVIEW_SELECTORS.light, themes.light) +
       rule(PREVIEW_SELECTORS.dark, themes.dark)
     if (!css) clearPreview()
@@ -177,204 +177,279 @@ async function save() {
   }
 }
 
+const CUSTOM = 'custom'
 const presetOf = (list: { value: string }[], value: string) =>
-  list.some((p) => p.value === value) ? value : 'custom'
+  list.some((p) => p.value === value) ? value : CUSTOM
+const withCustom = (list: { label: string; value: string }[]) => [
+  ...list,
+  { label: 'Custom…', value: CUSTOM },
+]
+function pickPreset(key: 'fontSans' | 'fontMono', value: string) {
+  if (value !== CUSTOM) choices[key] = value
+  touch('fonts')
+}
+
+type ColorKey = 'primary' | 'secondary' | 'accent' | 'success' | 'warning' | 'danger'
+function setColor(key: ColorKey, group: ChoiceGroup, value: string | undefined) {
+  const hex = value?.trim().toLowerCase()
+  if (!hex || !isHex(hex)) return
+  choices[key] = hex
+  touch(group)
+}
+const STATUS = ['success', 'warning', 'danger'] as const
+const TINTS = [
+  { label: 'Neutral gray', value: 'neutral' },
+  { label: 'Cool', value: 'cool' },
+  { label: 'Warm', value: 'warm' },
+  { label: 'Tinted with the primary', value: 'primary' },
+]
+const DENSITIES = [
+  { label: 'Compact', value: 'compact' },
+  { label: 'Comfortable', value: 'comfortable' },
+  { label: 'Spacious', value: 'spacious' },
+]
+const SHADOWS = [
+  { label: 'Flat (none)', value: 'flat' },
+  { label: 'Soft', value: 'soft' },
+  { label: 'Strong', value: 'strong' },
+]
+const contrastColumns = [
+  { accessorKey: 'pair', header: 'Text / background' },
+  { accessorKey: 'ratio', header: 'Ratio' },
+  { accessorKey: 'result', header: 'AA' },
+]
+const contrastRows = computed(() =>
+  report.value.map((r) => ({
+    theme: r.theme,
+    rows: r.results.map((x) => ({
+      pair: `${x.fg} / ${x.bg}`,
+      ratio: `${x.ratio.toFixed(2)}:1`,
+      result: x.ok ? 'pass' : `< ${x.min}`,
+      ok: x.ok,
+    })),
+  })),
+)
 </script>
 
 <template>
   <div class="setup">
-    <div ref="lightProbe" data-theme="light" hidden />
-    <div ref="darkProbe" data-theme="dark" hidden />
-
     <form class="setup__form" @submit.prevent="save">
       <p class="ds-muted">
-        Choose the foundations; the board updates live. Save writes only the groups you changed into
-        <code>src/foundations/</code>.
+        Choose the foundations; the preview on the right updates live. Save writes only the groups
+        you changed into <code>src/foundations/</code>.
       </p>
 
-      <fieldset class="setup__group">
-        <legend>Brand colors</legend>
-        <label v-for="name in BRAND_SCALES" :key="name" class="setup__field">
-          <span class="setup__cap">{{ name }}</span>
-          <span class="setup__color">
-            <input v-model="choices[name]" type="color" @input="touch(name)" />
-            <code>{{ choices[name] }}</code>
-          </span>
-        </label>
-        <div class="setup__suggest">
-          <span class="ds-muted">Suggest secondary + accent from the primary:</span>
-          <div class="ds-row">
-            <BaseButton
-              v-for="h in HARMONIES"
-              :key="h.value"
-              variant="outline"
-              size="sm"
-              @click="suggest(h.value)"
-            >
-              {{ h.label }}
-            </BaseButton>
+      <UCard>
+        <template #header><h3 class="setup__legend">Brand colors</h3></template>
+        <div class="setup__fields">
+          <UFormField v-for="name in BRAND_SCALES" :key="name" :label="name" class="setup__cap">
+            <div class="setup__color">
+              <UPopover>
+                <UButton
+                  color="neutral"
+                  variant="outline"
+                  square
+                  :aria-label="`Pick the ${name} color`"
+                >
+                  <span class="setup__swatch" :style="{ background: choices[name] }" />
+                </UButton>
+                <template #content>
+                  <UColorPicker
+                    :model-value="choices[name]"
+                    class="setup__picker"
+                    @update:model-value="(v: string | undefined) => setColor(name, name, v)"
+                  />
+                </template>
+              </UPopover>
+              <UInput
+                :model-value="choices[name]"
+                :name="`color-${name}`"
+                class="setup__hex"
+                @change="(e: Event) => setColor(name, name, (e.target as HTMLInputElement).value)"
+              />
+            </div>
+          </UFormField>
+          <div>
+            <p class="ds-muted">Suggest secondary + accent from the primary:</p>
+            <div class="ds-row">
+              <UButton
+                v-for="h in HARMONIES"
+                :key="h.value"
+                color="neutral"
+                variant="outline"
+                size="sm"
+                @click="suggest(h.value)"
+              >
+                {{ h.label }}
+              </UButton>
+            </div>
           </div>
+          <p class="ds-muted">
+            Each color becomes a 50–950 scale in OKLCH, with the color itself at 500. Use the
+            primary for the main actions, the secondary for supporting ones and the accent
+            sparingly, for highlights (roughly 60 / 30 / 10 with the neutrals).
+          </p>
         </div>
-        <p class="ds-muted">
-          Each color becomes a 50–950 scale in OKLCH, with the color itself at 500. Use the primary
-          for the main actions, the secondary for supporting ones and the accent sparingly, for
-          highlights (roughly 60 / 30 / 10 with the neutrals).
-        </p>
-      </fieldset>
+      </UCard>
 
-      <fieldset class="setup__group">
-        <legend>Neutrals</legend>
-        <p class="ds-muted">
-          A touch of hue in the grays makes the darkest one a rich black rather than flat #000.
-        </p>
-        <label class="setup__field">
-          <span>Tint</span>
-          <select v-model="choices.neutralTint" @change="touch('neutral')">
-            <option value="neutral">Neutral gray</option>
-            <option value="cool">Cool</option>
-            <option value="warm">Warm</option>
-            <option value="primary">Tinted with the primary</option>
-          </select>
-        </label>
-      </fieldset>
-
-      <fieldset class="setup__group">
-        <legend>Status colors</legend>
-        <label
-          v-for="name in ['success', 'warning', 'danger'] as const"
-          :key="name"
-          class="setup__field"
-        >
-          <span>{{ name }}</span>
-          <span class="setup__color">
-            <input v-model="choices[name]" type="color" @input="touch('status')" />
-            <code>{{ choices[name] }}</code>
-          </span>
-        </label>
-      </fieldset>
-
-      <fieldset class="setup__group">
-        <legend>Fonts</legend>
-        <label class="setup__field">
-          <span>Text</span>
-          <select
-            :value="presetOf(FONT_PRESETS, choices.fontSans)"
-            @change="
-              (e) => {
-                const v = (e.target as HTMLSelectElement).value
-                if (v !== 'custom') choices.fontSans = v
-                touch('fonts')
-              }
-            "
+      <UCard>
+        <template #header><h3 class="setup__legend">Neutrals and status</h3></template>
+        <div class="setup__fields">
+          <UFormField
+            label="Neutral tint"
+            help="A touch of hue in the grays makes the darkest one a rich black, not flat #000."
           >
-            <option v-for="p in FONT_PRESETS" :key="p.label" :value="p.value">{{ p.label }}</option>
-            <option value="custom">Custom…</option>
-          </select>
-        </label>
-        <label class="setup__field setup__field--wide">
-          <span>Font stack</span>
-          <input v-model.lazy="choices.fontSans" type="text" @change="touch('fonts')" />
-        </label>
-        <label class="setup__field">
-          <span>Code</span>
-          <select
-            :value="presetOf(MONO_PRESETS, choices.fontMono)"
-            @change="
-              (e) => {
-                const v = (e.target as HTMLSelectElement).value
-                if (v !== 'custom') choices.fontMono = v
-                touch('fonts')
-              }
-            "
-          >
-            <option v-for="p in MONO_PRESETS" :key="p.label" :value="p.value">{{ p.label }}</option>
-            <option value="custom">Custom…</option>
-          </select>
-        </label>
-        <p class="ds-muted">
-          System font stacks need no download. For a web font, load it in index.html and put its
-          name first in the stack.
-        </p>
-      </fieldset>
+            <USelect
+              v-model="choices.neutralTint"
+              :items="TINTS"
+              class="w-full"
+              @update:model-value="touch('neutral')"
+            />
+          </UFormField>
+          <UFormField v-for="name in STATUS" :key="name" :label="name" class="setup__cap">
+            <div class="setup__color">
+              <UPopover>
+                <UButton
+                  color="neutral"
+                  variant="outline"
+                  square
+                  :aria-label="`Pick the ${name} color`"
+                >
+                  <span class="setup__swatch" :style="{ background: choices[name] }" />
+                </UButton>
+                <template #content>
+                  <UColorPicker
+                    :model-value="choices[name]"
+                    class="setup__picker"
+                    @update:model-value="(v: string | undefined) => setColor(name, 'status', v)"
+                  />
+                </template>
+              </UPopover>
+              <UInput
+                :model-value="choices[name]"
+                :name="`color-${name}`"
+                class="setup__hex"
+                @change="
+                  (e: Event) => setColor(name, 'status', (e.target as HTMLInputElement).value)
+                "
+              />
+            </div>
+          </UFormField>
+        </div>
+      </UCard>
 
-      <fieldset class="setup__group">
-        <legend>Type scale</legend>
-        <label class="setup__field">
-          <span>Body size: {{ choices.baseSize }}px</span>
-          <input
-            v-model.number="choices.baseSize"
-            type="range"
-            min="14"
-            max="18"
-            step="1"
-            @input="touch('type')"
-          />
-        </label>
-        <label class="setup__field">
-          <span>Scale</span>
-          <select v-model.number="choices.scaleRatio" @change="touch('type')">
-            <option v-for="r in SCALE_RATIOS" :key="r.value" :value="r.value">{{ r.label }}</option>
-          </select>
-        </label>
-      </fieldset>
+      <UCard>
+        <template #header><h3 class="setup__legend">Fonts</h3></template>
+        <div class="setup__fields">
+          <UFormField label="Text">
+            <USelect
+              :model-value="presetOf(FONT_PRESETS, choices.fontSans)"
+              :items="withCustom(FONT_PRESETS)"
+              class="w-full"
+              @update:model-value="(v: unknown) => pickPreset('fontSans', String(v))"
+            />
+          </UFormField>
+          <UFormField label="Font stack">
+            <UInput
+              v-model.lazy="choices.fontSans"
+              name="font-sans"
+              class="w-full setup__mono"
+              @change="touch('fonts')"
+            />
+          </UFormField>
+          <UFormField label="Code">
+            <USelect
+              :model-value="presetOf(MONO_PRESETS, choices.fontMono)"
+              :items="withCustom(MONO_PRESETS)"
+              class="w-full"
+              @update:model-value="(v: unknown) => pickPreset('fontMono', String(v))"
+            />
+          </UFormField>
+          <p class="ds-muted">
+            System font stacks need no download. For a web font, load it in index.html and put its
+            name first in the stack.
+          </p>
+        </div>
+      </UCard>
 
-      <fieldset class="setup__group">
-        <legend>Shape and space</legend>
-        <label class="setup__field">
-          <span>Corner radius: {{ choices.radius }}px</span>
-          <input
-            v-model.number="choices.radius"
-            type="range"
-            min="0"
-            max="20"
-            step="1"
-            @input="touch('radius')"
-          />
-        </label>
-        <label class="setup__field">
-          <span>Density</span>
-          <select v-model="choices.density" @change="touch('density')">
-            <option value="compact">Compact</option>
-            <option value="comfortable">Comfortable</option>
-            <option value="spacious">Spacious</option>
-          </select>
-        </label>
-        <label class="setup__field">
-          <span>Shadows</span>
-          <select v-model="choices.shadows" @change="touch('shadows')">
-            <option value="flat">Flat (none)</option>
-            <option value="soft">Soft</option>
-            <option value="strong">Strong</option>
-          </select>
-        </label>
-      </fieldset>
+      <UCard>
+        <template #header><h3 class="setup__legend">Type, shape and space</h3></template>
+        <div class="setup__fields">
+          <UFormField :label="`Body size: ${choices.baseSize}px`">
+            <USlider
+              v-model="choices.baseSize"
+              name="base-size"
+              :min="14"
+              :max="18"
+              :step="1"
+              @update:model-value="touch('type')"
+            />
+          </UFormField>
+          <UFormField label="Scale">
+            <USelect
+              v-model="choices.scaleRatio"
+              :items="SCALE_RATIOS"
+              class="w-full"
+              @update:model-value="touch('type')"
+            />
+          </UFormField>
+          <UFormField :label="`Corner radius: ${choices.radius}px`">
+            <USlider
+              v-model="choices.radius"
+              name="radius"
+              :min="0"
+              :max="20"
+              :step="1"
+              @update:model-value="touch('radius')"
+            />
+          </UFormField>
+          <UFormField label="Density">
+            <USelect
+              v-model="choices.density"
+              :items="DENSITIES"
+              class="w-full"
+              @update:model-value="touch('density')"
+            />
+          </UFormField>
+          <UFormField label="Shadows">
+            <USelect
+              v-model="choices.shadows"
+              :items="SHADOWS"
+              class="w-full"
+              @update:model-value="touch('shadows')"
+            />
+          </UFormField>
+        </div>
+      </UCard>
 
-      <div class="setup__actions">
-        <BaseButton type="submit" :disabled="!dirty.size || saving">
-          {{
-            saving
-              ? 'Saving…'
-              : dirty.size
-                ? `Save ${pendingCount} tokens (${[...dirty].join(', ')})`
-                : 'Save'
-          }}
-        </BaseButton>
-        <BaseButton variant="ghost" :disabled="!dirty.size" @click="reset"
-          >Discard changes</BaseButton
-        >
+      <div class="ds-row">
+        <UButton type="submit" :disabled="!dirty.size || saving" :loading="saving">
+          {{ dirty.size ? `Save ${pendingCount} tokens (${[...dirty].join(', ')})` : 'Save' }}
+        </UButton>
+        <UButton color="neutral" variant="ghost" :disabled="!dirty.size" @click="reset">
+          Discard changes
+        </UButton>
       </div>
-      <p v-if="failing.length && dirty.size" class="setup__status setup__status--error">
-        {{ failing.length }} contrast checks fail: you can save, but `npm run check` will fail until
-        they pass.
-      </p>
-      <p v-if="status" class="setup__status" :class="`setup__status--${status.kind}`">
-        {{ status.text }}
-      </p>
+      <UAlert
+        v-if="failing.length && dirty.size"
+        color="warning"
+        variant="soft"
+        :description="`${failing.length} contrast checks fail: you can save, but \`npm run check\` will fail until they pass.`"
+      />
+      <UAlert
+        v-if="status"
+        :color="status.kind === 'error' ? 'error' : status.kind === 'ok' ? 'success' : 'neutral'"
+        variant="soft"
+        :description="status.text"
+      />
     </form>
 
     <aside class="setup__preview">
-      <div class="ds-card">
-        <h3 class="setup__title">Palette</h3>
+      <div ref="lightProbe" data-theme="light" hidden />
+      <div ref="darkProbe" data-theme="dark" hidden />
+
+      <UCard>
+        <template #header><h3 class="setup__legend">Palette</h3></template>
         <PaletteRow
           v-for="row in paletteScales"
           :key="row.name"
@@ -382,7 +457,7 @@ const presetOf = (list: { value: string }[], value: string) =>
           :tokens="row.tokens"
           :version="version"
         />
-      </div>
+      </UCard>
       <div
         v-for="theme in ['light', 'dark']"
         :key="theme"
@@ -396,15 +471,22 @@ const presetOf = (list: { value: string }[], value: string) =>
           <span class="setup__muted">Secondary text sits beside it.</span>
         </p>
         <div class="ds-row">
-          <BaseButton v-for="variant in buttonVariants" :key="variant" :variant="variant">
-            {{ variant }}
-          </BaseButton>
+          <UButton v-for="color in colors" :key="color" :color="color">{{ color }}</UButton>
         </div>
         <div class="ds-row">
-          <BaseBadge v-for="tone in badgeTones" :key="tone" :tone="tone">{{ tone }}</BaseBadge>
+          <UButton v-for="color in colors" :key="color" :color="color" variant="soft">
+            {{ color }}
+          </UButton>
         </div>
-        <BaseInput v-model="sample" label="Name" />
-        <BaseInput model-value="" label="Email" error="Enter a valid email" />
+        <div class="ds-row">
+          <UBadge v-for="color in colors" :key="color" :color="color">{{ color }}</UBadge>
+        </div>
+        <UFormField label="Name">
+          <UInput v-model="sample" class="w-full" />
+        </UFormField>
+        <UFormField label="Email" error="Enter a valid email">
+          <UInput model-value="" class="w-full" />
+        </UFormField>
         <SearchBar v-model="search" />
         <EmptyState
           title="Nothing here yet"
@@ -413,23 +495,19 @@ const presetOf = (list: { value: string }[], value: string) =>
         />
       </div>
 
-      <div class="ds-card">
-        <h3 class="setup__title">Contrast (WCAG AA)</h3>
-        <table class="setup__contrast">
-          <template v-for="row in report" :key="row.theme">
-            <tr>
-              <th colspan="3">{{ row.theme }}</th>
-            </tr>
-            <tr v-for="r in row.results" :key="`${row.theme}${r.fg}${r.bg}`">
-              <td>
-                <span class="ds-label">{{ r.fg }} / {{ r.bg }}</span>
-              </td>
-              <td>{{ r.ratio.toFixed(2) }}:1</td>
-              <td :class="r.ok ? 'setup__ok' : 'setup__bad'">{{ r.ok ? 'pass' : `< ${r.min}` }}</td>
-            </tr>
-          </template>
-        </table>
-      </div>
+      <UCard>
+        <template #header><h3 class="setup__legend">Contrast (WCAG AA)</h3></template>
+        <div v-for="group in contrastRows" :key="group.theme">
+          <span class="ds-label">{{ group.theme }}</span>
+          <UTable :data="group.rows" :columns="contrastColumns">
+            <template #result-cell="{ row }">
+              <UBadge :color="row.original.ok ? 'success' : 'error'" variant="soft">
+                {{ row.original.result }}
+              </UBadge>
+            </template>
+          </UTable>
+        </div>
+      </UCard>
     </aside>
   </div>
 </template>
@@ -437,7 +515,7 @@ const presetOf = (list: { value: string }[], value: string) =>
 <style scoped>
 .setup {
   display: grid;
-  grid-template-columns: minmax(280px, 380px) 1fr;
+  grid-template-columns: minmax(280px, 400px) 1fr;
   gap: var(--space-6);
   align-items: start;
 }
@@ -446,65 +524,35 @@ const presetOf = (list: { value: string }[], value: string) =>
   flex-direction: column;
   gap: var(--space-4);
 }
-.setup__group {
+.setup__fields {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
+}
+.setup__legend {
   margin: 0;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  font-size: var(--text-md);
 }
-.setup__group legend {
-  padding: 0 var(--space-1);
-  font-weight: var(--weight-bold);
-}
-.setup__field {
-  display: grid;
-  grid-template-columns: 9rem 1fr;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-}
-.setup__field--wide input {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-.setup__field input[type='text'],
-.setup__field select {
-  font: inherit;
-  padding: var(--space-1) var(--space-2);
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-}
-.setup__cap {
+.setup__cap :deep(label) {
   text-transform: capitalize;
-}
-.setup__suggest {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
 }
 .setup__color {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
-.setup__actions {
-  display: flex;
-  gap: var(--space-2);
+.setup__swatch {
+  display: block;
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--radius-sm);
 }
-.setup__status {
-  margin: 0;
-  font-size: var(--text-sm);
+.setup__picker {
+  padding: var(--space-2);
 }
-.setup__status--ok {
-  color: var(--color-success);
-}
-.setup__status--error {
-  color: var(--color-danger);
+.setup__hex,
+.setup__mono {
+  font-family: var(--font-mono);
 }
 .setup__preview {
   position: sticky;
@@ -512,6 +560,7 @@ const presetOf = (list: { value: string }[], value: string) =>
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  font-family: var(--font-sans);
 }
 .setup__panel {
   display: flex;
@@ -520,6 +569,7 @@ const presetOf = (list: { value: string }[], value: string) =>
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
+  font-size: var(--text-md);
 }
 .setup__title {
   margin: 0;
@@ -527,21 +577,5 @@ const presetOf = (list: { value: string }[], value: string) =>
 }
 .setup__muted {
   color: var(--color-text-muted);
-}
-.setup__contrast {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-}
-.setup__contrast th {
-  text-align: left;
-  padding-top: var(--space-2);
-}
-.setup__ok {
-  color: var(--color-success);
-}
-.setup__bad {
-  color: var(--color-danger);
-  font-weight: var(--weight-bold);
 }
 </style>

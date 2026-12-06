@@ -6,14 +6,19 @@
 import { onMounted, ref } from 'vue'
 import SearchBar from '@/patterns/SearchBar.vue'
 import EmptyState from '@/patterns/EmptyState.vue'
-import BaseBadge, { type BadgeTone } from '@/components/BaseBadge.vue'
+import type { TableColumn } from '@nuxt/ui'
 import { fetchItems, type Item, type ItemStatus } from '@/services/itemsApi'
 
 const query = ref('')
 const items = ref<Item[]>([])
 const loading = ref(false)
 
-const toneByStatus: Record<ItemStatus, BadgeTone> = {
+const columns: TableColumn<Item>[] = [
+  { accessorKey: 'title', header: 'Title' },
+  { accessorKey: 'status', header: 'Status' },
+]
+
+const colorByStatus: Record<ItemStatus, 'warning' | 'success' | 'neutral'> = {
   draft: 'warning',
   published: 'success',
   archived: 'neutral',
@@ -38,16 +43,21 @@ onMounted(() => load())
 
 <template>
   <section>
-    <h1>Dashboard</h1>
     <SearchBar v-model="query" placeholder="Search items…" @search="load" @clear="reset" />
 
-    <p v-if="loading" class="view-muted">Loading…</p>
-    <ul v-else-if="items.length" class="view-list">
-      <li v-for="item in items" :key="item.id">
-        <span>{{ item.title }}</span>
-        <BaseBadge :tone="toneByStatus[item.status]">{{ item.status }}</BaseBadge>
-      </li>
-    </ul>
+    <UTable
+      v-if="loading || items.length"
+      :data="items"
+      :columns="columns"
+      :loading="loading"
+      class="dashboard__table"
+    >
+      <template #status-cell="{ row }">
+        <UBadge :color="colorByStatus[(row.original as Item).status]" variant="soft">
+          {{ row.original.status }}
+        </UBadge>
+      </template>
+    </UTable>
     <EmptyState
       v-else
       title="No items found"
@@ -59,24 +69,7 @@ onMounted(() => load())
 </template>
 
 <style scoped>
-.view-list {
-  list-style: none;
-  padding: 0;
-  margin: var(--space-4) 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.view-list li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-}
-.view-muted {
-  color: var(--color-text-muted);
+.dashboard__table {
+  margin-top: var(--space-4);
 }
 </style>

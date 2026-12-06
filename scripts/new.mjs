@@ -2,7 +2,7 @@
 /**
  * Scaffold a new UI unit already wired into the design-system board.
  *
- *   npm run new -- component BaseCard     src/components/BaseCard.vue  + mocks + ComponentsTab
+ *   npm run new -- component StatCard     src/components/StatCard.vue  + mocks + ComponentsTab
  *   npm run new -- pattern   UserCard     src/patterns/UserCard.vue    + mocks + PatternsTab
  *   npm run new -- layout    SplitLayout  src/layouts/SplitLayout.vue  + LayoutsTab
  *   npm run new -- view      ReportsView  src/views/ReportsView.vue    + route + nav + ViewsTab
@@ -28,8 +28,13 @@ function fail(message) {
 }
 
 if (!KINDS.includes(kind)) fail(`Unknown kind "${kind ?? ''}".`)
+if (name && /^U[A-Z]/.test(name)) {
+  fail(
+    `"${name}" looks like a Nuxt UI component (U*): use <${name}> directly, or pick another name.`,
+  )
+}
 if (!name || !/^[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)+$/.test(name)) {
-  fail(`"${name ?? ''}" must be PascalCase with at least two words (e.g. BaseCard, UserCard).`)
+  fail(`"${name ?? ''}" must be PascalCase with at least two words (e.g. StatCard, UserCard).`)
 }
 if (kind === 'view' && !name.endsWith('View'))
   fail('View names must end with "View" (e.g. ReportsView).')
@@ -89,8 +94,8 @@ const scaffolders = {
       `src/components/${name}.vue`,
       `<script setup lang="ts">
 /**
- * COMPONENT (layer 2) — pure: props + emit only.
- * Showcased in src/design-system/tabs/ComponentsTab.vue.
+ * COMPONENT (layer 2) — pure: props + emit only. Only for what Nuxt UI does not already offer:
+ * look it up first with the nuxt-ui MCP server. Showcased in src/design-system/tabs/ComponentsTab.vue.
  * TODO: replace the placeholder variants with the real ones (and update the mocks + board).
  */
 export type ${name}Variant = 'default' | 'subtle'
@@ -159,12 +164,10 @@ withDefaults(defineProps<{ variant?: ${name}Variant; disabled?: boolean }>(), {
       `src/patterns/${name}.vue`,
       `<script setup lang="ts">
 /**
- * PATTERN (layer 3) — composes components; props + emit only.
+ * PATTERN (layer 3) — composes Nuxt UI (and our) components; props + emit only.
  * Showcased in src/design-system/tabs/PatternsTab.vue.
  * TODO: replace the placeholder props/events with the real ones (and update the mocks + board).
  */
-import BaseButton from '@/components/BaseButton.vue'
-
 withDefaults(defineProps<{ title: string; actionLabel?: string }>(), { actionLabel: undefined })
 
 const emit = defineEmits<{ action: [] }>()
@@ -174,9 +177,9 @@ const emit = defineEmits<{ action: [] }>()
   <section class="${kebab}">
     <h3 class="${kebab}__title">{{ title }}</h3>
     <slot />
-    <BaseButton v-if="actionLabel" variant="secondary" size="sm" @click="emit('action')">
+    <UButton v-if="actionLabel" color="neutral" variant="outline" size="sm" @click="emit('action')">
       {{ actionLabel }}
-    </BaseButton>
+    </UButton>
   </section>
 </template>
 
@@ -308,7 +311,6 @@ import EmptyState from '@/patterns/EmptyState.vue'
 
 <template>
   <section>
-    <h1>${title}</h1>
     <EmptyState title="Nothing here yet" description="TODO: build the ${title} screen." />
   </section>
 </template>
@@ -319,7 +321,11 @@ import EmptyState from '@/patterns/EmptyState.vue'
       '@scaffold:routes',
       `{ path: '${slug}', name: '${slug}', component: () => import('@/views/${name}.vue') },`,
     )
-    insertAbove('src/views/ShellView.vue', '@scaffold:nav', `{ id: '${slug}', label: '${title}' },`)
+    insertAbove(
+      'src/views/ShellView.vue',
+      '@scaffold:nav',
+      `{ id: '${slug}', label: '${title}', icon: 'i-lucide-file' },`,
+    )
     insertAbove(
       'src/design-system/mocks/views.ts',
       '@scaffold:views',

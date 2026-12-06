@@ -18,12 +18,13 @@ export const viewPreviews = [
   {
     name: 'DashboardView',
     path: '/',
-    description: 'SearchBar + EmptyState + BaseBadge inside ShellView, fed by the stub items API.',
+    description: 'SearchBar + EmptyState + UBadge inside ShellView, fed by the stub items API.',
   },
   {
     name: 'SettingsView',
     path: '/settings',
-    description: 'BaseInput + BaseButton + BaseBadge inside ShellView, fed by the settings store.',
+    description:
+      'UFormField + UInput + USwitch + UButton inside ShellView, fed by the settings store.',
   },
   // @scaffold:views (keep this marker: `npm run new -- view` adds entries above it)
 ]

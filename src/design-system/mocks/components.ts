@@ -1,25 +1,52 @@
 /**
- * Mock data for the Components tab.
- * Keep in sync with the props of src/components/*.vue.
+ * Mock data for the Components tab: the Nuxt UI components the app uses, with our colors.
+ * Every <U*> component used in src/ must be shown in ComponentsTab.vue (board-sync.test.ts),
+ * and so must every component of our own in src/components/.
  */
-import type { ButtonVariant, ButtonSize } from '@/components/BaseButton.vue'
-import type { BadgeTone } from '@/components/BaseBadge.vue'
+import type { BadgeProps, ButtonProps, NavigationMenuItem } from '@nuxt/ui'
 
-export const buttonVariants: ButtonVariant[] = [
+/** Our brand colors first, then neutral and the status colors. */
+export const colors = [
   'primary',
   'secondary',
   'accent',
-  'outline',
-  'ghost',
-  'danger',
-]
-export const buttonSizes: ButtonSize[] = ['md', 'sm']
-export const badgeTones: BadgeTone[] = [
   'neutral',
-  'primary',
-  'secondary',
-  'accent',
   'success',
   'warning',
-  'danger',
+  'error',
+] as const satisfies ButtonProps['color'][]
+
+export const buttonVariants = [
+  'solid',
+  'outline',
+  'soft',
+  'subtle',
+  'ghost',
+  'link',
+] as const satisfies ButtonProps['variant'][]
+
+export const buttonSizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const satisfies ButtonProps['size'][]
+
+export const badgeVariants = [
+  'solid',
+  'outline',
+  'soft',
+  'subtle',
+] as const satisfies BadgeProps['variant'][]
+
+export const mockMenu: NavigationMenuItem[] = [
+  { label: 'Dashboard', icon: 'i-lucide-layout-dashboard', to: '#dashboard', active: true },
+  { label: 'Settings', icon: 'i-lucide-settings', to: '#settings' },
+  { label: 'Disabled', icon: 'i-lucide-lock', to: '#disabled', disabled: true },
+]
+
+export const mockTableColumns = [
+  { accessorKey: 'title', header: 'Title' },
+  { accessorKey: 'status', header: 'Status' },
+]
+
+export const mockTableRows: { title: string; status: string; color: BadgeProps['color'] }[] = [
+  { title: 'Welcome post', status: 'published', color: 'success' },
+  { title: 'Pricing page', status: 'draft', color: 'warning' },
+  { title: 'Old launch notes', status: 'archived', color: 'neutral' },
 ]

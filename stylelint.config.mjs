@@ -1,5 +1,5 @@
 /**
- * Stylelint enforces the token rule from CLAUDE.md:
+ * Stylelint enforces the token rule from AGENTS.md:
  * "Style with semantic tokens from src/foundations/; never hard-code colors or spacing."
  *
  * Outside src/foundations/, the properties below must use `var(--token)` (or a keyword such as
@@ -51,7 +51,7 @@ export default {
         message:
           'Hard-coded value for "${property}". Use a token from src/foundations/ ' +
           '(var(--color-*), var(--space-*), var(--radius-*), ...). If no token fits, add one in ' +
-          'src/foundations/ and show it in the Foundations tab (CLAUDE.md > Keep the board in sync).',
+          'src/foundations/ and show it in the Foundations tab (AGENTS.md > Keep the board in sync).',
       },
     ],
     // Raw palette tokens are for themes.css only; components consume semantic tokens.

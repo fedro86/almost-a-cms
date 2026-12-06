@@ -1,10 +1,8 @@
 <script setup lang="ts">
 /**
- * PATTERN (layer 3) — composes components; props + emit only.
+ * PATTERN (layer 3) — composes Nuxt UI components; props + emit only.
  * Showcased in src/design-system/tabs/PatternsTab.vue.
  */
-import BaseButton from '@/components/BaseButton.vue'
-
 withDefaults(defineProps<{ title: string; description?: string; actionLabel?: string }>(), {
   description: undefined,
   actionLabel: undefined,
@@ -18,9 +16,9 @@ const emit = defineEmits<{ action: [] }>()
     <div class="empty-state__icon" aria-hidden="true">∅</div>
     <h3 class="empty-state__title">{{ title }}</h3>
     <p v-if="description" class="empty-state__description">{{ description }}</p>
-    <BaseButton v-if="actionLabel" variant="outline" @click="emit('action')">
+    <UButton v-if="actionLabel" color="neutral" variant="outline" @click="emit('action')">
       {{ actionLabel }}
-    </BaseButton>
+    </UButton>
   </section>
 </template>
 

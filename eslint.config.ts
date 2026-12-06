@@ -15,7 +15,7 @@ const PURE_LAYERS = [
 ]
 
 const PURITY_HINT =
-  'components/, patterns/ and layouts/ are pure (CLAUDE.md > Purity rules): take the value as a ' +
+  'components/, patterns/ and layouts/ are pure (AGENTS.md > Purity rules): take the value as a ' +
   'prop or emit an event, and let a view do the side effect.'
 
 const restrictedGlobals = [
@@ -64,7 +64,13 @@ export default withVueTs(
     name: 'app/files-to-lint',
     files: ['**/*.{ts,mts,tsx,vue}'],
   },
-  globalIgnores(['**/dist/**', '**/coverage/**', '**/node_modules/**']),
+  globalIgnores([
+    '**/dist/**',
+    '**/coverage/**',
+    '**/node_modules/**',
+    'auto-imports.d.ts',
+    'components.d.ts',
+  ]),
   pluginVue.configs['flat/recommended'],
   vueTsConfigs.recommended,
   {
@@ -86,7 +92,7 @@ export default withVueTs(
   },
   {
     name: 'app/token-classes',
-    files: ['src/**/*.vue', 'templates/**/*.vue'],
+    files: ['src/**/*.vue'],
     rules: { 'vue/no-restricted-class': ['error', ...restrictedClasses] },
   },
   skipFormatting,
