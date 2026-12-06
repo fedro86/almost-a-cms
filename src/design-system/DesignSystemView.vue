@@ -33,8 +33,10 @@ const activeId = computed(() => {
 })
 const activeTab = computed(() => tabs.find((t) => t.id === activeId.value) ?? tabs[0]!)
 
-function select(id: string) {
-  void router.replace({ query: { ...route.query, tab: id } })
+const tabItems = tabs.map((tab, index) => ({ label: `${index + 1}. ${tab.label}`, value: tab.id }))
+
+function select(id: string | number) {
+  void router.replace({ query: { ...route.query, tab: String(id) } })
 }
 </script>
 
@@ -45,22 +47,25 @@ function select(id: string) {
         <h1 class="ds-board__title">Design System Board</h1>
         <p class="ds-muted">Dev-only living catalogue of every layer, rendered from real code.</p>
       </div>
-      <button type="button" class="ds-board__theme" @click="toggleTheme">Theme: {{ theme }}</button>
+      <UButton
+        color="neutral"
+        variant="outline"
+        :icon="theme === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'"
+        @click="toggleTheme"
+      >
+        Theme: {{ theme }}
+      </UButton>
     </header>
 
-    <nav class="ds-board__tabs" role="tablist" aria-label="Design system layers">
-      <button
-        v-for="(tab, index) in tabs"
-        :key="tab.id"
-        type="button"
-        role="tab"
-        class="ds-board__tab"
-        :aria-selected="tab.id === activeId"
-        @click="select(tab.id)"
-      >
-        {{ index + 1 }}. {{ tab.label }}
-      </button>
-    </nav>
+    <UTabs
+      :items="tabItems"
+      :model-value="activeId"
+      :content="false"
+      variant="link"
+      class="ds-board__tabs"
+      aria-label="Design system layers"
+      @update:model-value="select"
+    />
 
     <section class="ds-board__panel" role="tabpanel">
       <component :is="activeTab.component" />
@@ -86,28 +91,8 @@ function select(id: string) {
   margin: 0;
   font-size: var(--text-2xl);
 }
-.ds-board__theme,
-.ds-board__tab {
-  font: inherit;
-  cursor: pointer;
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-3);
-}
 .ds-board__tabs {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
   margin: var(--space-6) 0;
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: var(--space-3);
-}
-.ds-board__tab[aria-selected='true'] {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  border-color: var(--color-primary);
 }
 .ds-section {
   margin-bottom: var(--space-8);

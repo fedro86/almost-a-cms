@@ -8,6 +8,8 @@ import { designTokensPlugin } from './tooling/design-tokens-plugin.ts'
 const LABELS = [
   { color: 'secondary', variant: 'solid', class: 'text-on-secondary' },
   { color: 'accent', variant: 'solid', class: 'text-on-accent' },
+  { color: 'success', variant: 'solid', class: 'text-on-success' },
+  { color: 'warning', variant: 'solid', class: 'text-on-warning' },
   { color: 'error', variant: 'solid', class: 'text-on-danger' },
 ] as const
 

@@ -317,7 +317,9 @@ export function generate(groups: Iterable<ChoiceGroup>, choices: DesignChoices):
         break
       case 'status': {
         const tokens = statusTokens(choices)
-        add(tokens, labelTokens('danger', tokens, choices, STATUS_FILL))
+        for (const name of ['success', 'warning', 'danger']) {
+          add(tokens, labelTokens(name, tokens, choices, STATUS_FILL))
+        }
         break
       }
       case 'fonts':

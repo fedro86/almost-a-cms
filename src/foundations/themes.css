@@ -23,7 +23,9 @@
   --color-accent-hover: var(--color-accent-600);
   --color-on-accent: var(--color-neutral-0);
   --color-success: var(--color-success-500);
+  --color-on-success: var(--color-neutral-950);
   --color-warning: var(--color-warning-500);
+  --color-on-warning: var(--color-neutral-950);
   --color-danger: var(--color-danger-500);
   --color-on-danger: var(--color-neutral-0);
   --color-focus-ring: var(--color-primary-500);
@@ -46,7 +48,9 @@
   --color-accent-hover: var(--color-accent-200);
   --color-on-accent: var(--color-neutral-950);
   --color-success: var(--color-success-400);
+  --color-on-success: var(--color-neutral-950);
   --color-warning: var(--color-warning-400);
+  --color-on-warning: var(--color-neutral-950);
   --color-danger: var(--color-danger-400);
   --color-on-danger: var(--color-neutral-950);
   --color-focus-ring: var(--color-primary-200);

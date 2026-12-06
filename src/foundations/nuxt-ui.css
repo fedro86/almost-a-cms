@@ -16,6 +16,8 @@
   --color-on-primary: var(--color-on-primary);
   --color-on-secondary: var(--color-on-secondary);
   --color-on-accent: var(--color-on-accent);
+  --color-on-success: var(--color-on-success);
+  --color-on-warning: var(--color-on-warning);
   --color-on-danger: var(--color-on-danger);
 }
 
