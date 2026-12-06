@@ -109,16 +109,21 @@ if (pm !== 'npm') {
 
   stage('.github/workflows/check.yml', workflow(pm))
   if (pm === 'yarn' && !version.startsWith('1.')) stage('.yarnrc.yml', 'nodeLinker: node-modules\n')
-  // pnpm blocks dependency build scripts; simple-git-hooks' own postinstall is not needed,
-  // because the project's `prepare` script installs the hook.
+  // pnpm blocks dependency build scripts (and pnpm 11+ fails the install on any it was not told
+  // about). None is needed: the project's `prepare` script installs the git hook, and vue-demi's
+  // postinstall only switches between Vue 2 and 3 (its default is Vue 3).
+  // shamefullyHoist gives npm's flat node_modules: vue-tsc type-checks Nuxt UI's .vue sources
+  // through ./node_modules/@nuxt/ui (components.d.ts), and their imports (reka-ui, @vueuse/core,
+  // @tanstack/vue-table, ...) must resolve from there, or props silently lose their types.
   if (pm === 'pnpm') {
     const major = Number(version.split('.')[0])
-    stage(
-      'pnpm-workspace.yaml',
+    const denied = ['simple-git-hooks', 'vue-demi']
+    const builds =
       major >= 11
-        ? 'allowBuilds:\n  simple-git-hooks: false\n'
-        : 'ignoredBuiltDependencies:\n  - simple-git-hooks\n',
-    )
+        ? `allowBuilds:\n${denied.map((d) => `  ${d}: false\n`).join('')}`
+        : `ignoredBuiltDependencies:\n${denied.map((d) => `  - ${d}\n`).join('')}`
+    stage('pnpm-workspace.yaml', `${builds}shamefullyHoist: true\n`)
+    if (major < 10) stage('.npmrc', 'shamefully-hoist=true\n')
   }
 }
 

@@ -3,18 +3,22 @@
  * into src/foundations/*.css. Production builds never include it.
  *
  *   GET  /__design-tokens  -> { tokens, themes: { light, dark } }
- *   POST /__design-tokens  <- { tokens?: { "--name": "value" }, themes?: { light?, dark? } }
+ *   POST /__design-tokens  <- { tokens?: { "--name": "value" }, themes?: { light?, dark? }, fonts?: [] }
  *
  * `tokens` are the :root tokens of tokens.css and typography.css; `themes` are the semantic
  * tokens of each theme block in themes.css, whose values may only point at a palette token
  * (`var(--color-name-500)`). Only tokens already declared can change, values are checked against
  * a safe character set, requests must be same-origin JSON with the X-Design-Setup header, and a
  * save is all or nothing.
+ * `fonts` lists the web font packages the chosen stacks need: missing ones are installed with the
+ * project's package manager (from the Setup tab catalogue only), then fonts.css imports them.
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
+import { FONTS } from '../src/design-system/setup/fonts.ts'
 
 export const ENDPOINT = '/__design-tokens'
 export const EDITABLE_FILES = ['tokens.css', 'typography.css']
@@ -99,6 +103,35 @@ export function validateThemes(themes: unknown): Record<ThemeName, Record<string
     out[theme as ThemeName] = checked
   }
   return out
+}
+
+export const FONTS_FILE = 'fonts.css'
+const FONT_PACKAGES = new Set(FONTS.flatMap((f) => (f.package ? [f.package] : [])))
+
+/** Only packages from the Setup tab's font catalogue may be installed. */
+export function validateFonts(fonts: unknown): string[] | undefined {
+  if (fonts === undefined) return undefined
+  if (!Array.isArray(fonts) || fonts.some((f) => typeof f !== 'string' || !FONT_PACKAGES.has(f))) {
+    throw new Error('Expected fonts: a list of packages from the Setup tab font catalogue')
+  }
+  return [...new Set(fonts as string[])]
+}
+
+export function fontsCss(packages: string[]): string {
+  const header =
+    '/*\n * FOUNDATIONS — web font files (layer 1).\n' +
+    " * Written by the board's Setup tab when you save the fonts: one import per self-hosted web font\n" +
+    ' * (Fontsource, installed as a dependency). Empty while every --font-* is a system stack.\n */\n'
+  return header + packages.map((p) => `@import '${p}';\n`).join('')
+}
+
+/** The install command of the project's package manager, from its lockfile. */
+export function installCommand(root: string, packages: string[]): [string, string[]] {
+  const has = (file: string) => existsSync(join(root, file))
+  if (has('pnpm-lock.yaml')) return ['pnpm', ['add', ...packages]]
+  if (has('yarn.lock')) return ['yarn', ['add', ...packages]]
+  if (has('bun.lock') || has('bun.lockb')) return ['bun', ['add', ...packages]]
+  return ['npm', ['install', ...packages]]
 }
 
 export function validate(updates: unknown): Record<string, string> {
@@ -189,9 +222,14 @@ export function designTokensPlugin(): Plugin {
               return send(res, 400, { error: 'Expected JSON with the X-Design-Setup header' })
             }
 
-            const body = JSON.parse(await readBody(req)) as { tokens?: unknown; themes?: unknown }
+            const body = JSON.parse(await readBody(req)) as {
+              tokens?: unknown
+              themes?: unknown
+              fonts?: unknown
+            }
             const updates = validate(body.tokens ?? {})
             const themeUpdates = validateThemes(body.themes)
+            const fonts = validateFonts(body.fonts)
             // Compute every file first, write only if all tokens are known: all or nothing.
             const results = EDITABLE_FILES.map((file) => {
               const path = fileOf(file)
@@ -216,9 +254,34 @@ export function designTokensPlugin(): Plugin {
             if (unknown.length) {
               return send(res, 422, { error: `Not declared: ${unknown.join(', ')}` })
             }
+            let installed: string[] = []
+            if (fonts) {
+              const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+                dependencies?: Record<string, string>
+              }
+              installed = fonts.filter((f) => !pkg.dependencies?.[f])
+              if (installed.length) {
+                const [bin, args] = installCommand(root, installed)
+                const run = spawnSync(bin, args, {
+                  cwd: root,
+                  encoding: 'utf8',
+                  shell: process.platform === 'win32',
+                })
+                if (run.status !== 0) {
+                  return send(res, 500, {
+                    error: `${bin} ${args.join(' ')} failed, nothing was saved: ${(run.stderr || run.stdout).slice(-400)}`,
+                  })
+                }
+              }
+            }
             for (const r of results) if (r.css !== r.before) writeFileSync(r.path, r.css)
             if (themesCss !== themesBefore) writeFileSync(themesPath, themesCss)
-            return send(res, 200, { applied })
+            if (fonts) {
+              const path = fileOf(FONTS_FILE)
+              const css = fontsCss(fonts)
+              if (readFileSync(path, 'utf8') !== css) writeFileSync(path, css)
+            }
+            return send(res, 200, { applied, installed })
           } catch (error) {
             return send(res, 400, { error: (error as Error).message })
           }

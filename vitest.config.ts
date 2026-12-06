@@ -7,6 +7,12 @@ export default mergeConfig(
   defineConfig({
     test: {
       environment: 'node',
+      // Tests never fetch stylesheets (the Setup tab links web fonts for its preview).
+      environmentOptions: {
+        happyDOM: {
+          settings: { disableCSSFileLoading: true, handleDisabledFileLoadingAsSuccess: true },
+        },
+      },
       exclude: [...configDefaults.exclude],
       root: fileURLToPath(new URL('./', import.meta.url)),
     },

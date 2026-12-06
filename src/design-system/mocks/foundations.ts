@@ -120,37 +120,73 @@ export const paletteScales = [
   },
 ]
 
-export const colorTokens = {
-  semantic: [
-    '--color-bg',
-    '--color-surface',
-    '--color-border',
-    '--color-text',
-    '--color-text-muted',
-    '--color-primary',
-    '--color-primary-text',
-    '--color-primary-hover',
-    '--color-on-primary',
-    '--color-secondary',
-    '--color-secondary-text',
-    '--color-secondary-hover',
-    '--color-on-secondary',
-    '--color-accent',
-    '--color-accent-text',
-    '--color-accent-hover',
-    '--color-on-accent',
-    '--color-success',
-    '--color-success-text',
-    '--color-on-success',
-    '--color-warning',
-    '--color-warning-text',
-    '--color-on-warning',
-    '--color-danger',
-    '--color-danger-text',
-    '--color-on-danger',
-    '--color-focus-ring',
-  ],
+/** Semantic colors (themes.css), grouped by what they are for. */
+export const semanticSurfaces = ['--color-bg', '--color-surface', '--color-border']
+export const semanticText = ['--color-text', '--color-text-muted']
+export const semanticFocus = '--color-focus-ring'
+
+export interface ColorRole {
+  name: string
+  use: string
+  /** Solid backgrounds (buttons, badges). */
+  fill: string
+  hover?: string
+  /** Text and icons on the fill. */
+  on: string
+  /** The color as text on the page (links, outline / soft / ghost variants). */
+  text: string
 }
+
+export const colorRoles: ColorRole[] = [
+  {
+    name: 'primary',
+    use: 'Main actions, links, selection',
+    fill: '--color-primary',
+    hover: '--color-primary-hover',
+    on: '--color-on-primary',
+    text: '--color-primary-text',
+  },
+  {
+    name: 'secondary',
+    use: 'Supporting actions',
+    fill: '--color-secondary',
+    hover: '--color-secondary-hover',
+    on: '--color-on-secondary',
+    text: '--color-secondary-text',
+  },
+  {
+    name: 'accent',
+    use: 'Highlights, used sparingly',
+    fill: '--color-accent',
+    hover: '--color-accent-hover',
+    on: '--color-on-accent',
+    text: '--color-accent-text',
+  },
+  {
+    name: 'success',
+    use: 'Confirmation, positive status',
+    fill: '--color-success',
+
+    on: '--color-on-success',
+    text: '--color-success-text',
+  },
+  {
+    name: 'warning',
+    use: 'Caution, pending states',
+    fill: '--color-warning',
+
+    on: '--color-on-warning',
+    text: '--color-warning-text',
+  },
+  {
+    name: 'danger',
+    use: 'Errors, destructive actions',
+    fill: '--color-danger',
+
+    on: '--color-on-danger',
+    text: '--color-danger-text',
+  },
+]
 
 export const typeScale = [
   { token: '--text-xs', sample: 'Caption / badge' },
@@ -161,7 +197,12 @@ export const typeScale = [
   { token: '--text-2xl', sample: 'Page title' },
 ]
 
-export const fontWeights = ['--weight-regular', '--weight-medium', '--weight-bold']
+export const fontWeights = [
+  '--weight-regular',
+  '--weight-medium',
+  '--weight-bold',
+  '--weight-heading',
+]
 
 export const spacingTokens = [
   '--space-1',
@@ -181,7 +222,8 @@ export const sizeTokens = ['--size-sidebar', '--size-content-narrow']
 
 /** Tokens without a visual swatch: shown as name + resolved value. */
 export const referenceTokens = [
-  { group: 'Font families', tokens: ['--font-sans', '--font-mono'] },
+  { group: 'Font families', tokens: ['--font-sans', '--font-heading', '--font-mono'] },
+  { group: 'Letter-spacing', tokens: ['--tracking-heading'] },
   { group: 'Line heights', tokens: ['--leading-tight', '--leading-normal'] },
   { group: 'Z-index', tokens: ['--z-base', '--z-sticky', '--z-overlay', '--z-modal'] },
   { group: 'Breakpoints (reference only)', tokens: ['--bp-sm', '--bp-md', '--bp-lg'] },

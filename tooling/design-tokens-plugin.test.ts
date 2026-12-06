@@ -6,6 +6,9 @@ import {
   themeTokens,
   validate,
   validateThemes,
+  validateFonts,
+  fontsCss,
+  installCommand,
 } from './design-tokens-plugin'
 
 const CSS = `/* header */
@@ -94,5 +97,25 @@ describe('design-tokens plugin', () => {
     ).not.toThrow()
     expect(() => validateThemes({ light: { '--color-on-accent': '#000000' } })).toThrow()
     expect(() => validateThemes({ sepia: {} })).toThrow()
+  })
+
+  it('installs only font packages from the catalogue', () => {
+    expect(validateFonts(['@fontsource-variable/inter', '@fontsource-variable/inter'])).toEqual([
+      '@fontsource-variable/inter',
+    ])
+    expect(validateFonts(undefined)).toBeUndefined()
+    expect(() => validateFonts(['left-pad'])).toThrow()
+    expect(() => validateFonts(['@fontsource-variable/inter; rm -rf /'])).toThrow()
+  })
+
+  it('writes one import per font and installs with the project package manager', () => {
+    expect(fontsCss(['@fontsource-variable/inter'])).toContain(
+      "@import '@fontsource-variable/inter';",
+    )
+    expect(fontsCss([])).not.toContain('@import')
+    expect(installCommand('/nonexistent', ['@fontsource-variable/inter'])).toEqual([
+      'npm',
+      ['install', '@fontsource-variable/inter'],
+    ])
   })
 })

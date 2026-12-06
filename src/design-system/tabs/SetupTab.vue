@@ -11,13 +11,27 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from
 import SearchBar from '@/patterns/SearchBar.vue'
 import EmptyState from '@/patterns/EmptyState.vue'
 import PaletteRow from '../parts/PaletteRow.vue'
+import TypeSpecimen from '../parts/TypeSpecimen.vue'
 import { colors } from '../mocks/components'
 import { paletteScales } from '../mocks/foundations'
+import {
+  FONTS,
+  HEADING_WEIGHTS,
+  LEADINGS,
+  PAIRINGS,
+  TRACKINGS,
+  familyName,
+  fontById,
+  fontByStack,
+  packagesFor,
+  typographyAdvice,
+  type FontCategory,
+  type Pairing,
+} from '../setup/fonts'
+import type { SelectItem } from '@nuxt/ui'
 import { isHex } from '../setup/color'
 import { checkContrast, type ContrastResult } from '../setup/contrast'
 import {
-  FONT_PRESETS,
-  MONO_PRESETS,
   SCALE_RATIOS,
   HARMONIES,
   BRAND_SCALES,
@@ -157,9 +171,14 @@ async function save() {
     const res = await fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Design-Setup': '1' },
-      body: JSON.stringify({ tokens: pending.value.tokens, themes: pending.value.themes }),
+      body: JSON.stringify({
+        tokens: pending.value.tokens,
+        themes: pending.value.themes,
+        // Web fonts are installed and imported (src/foundations/fonts.css) only with the fonts.
+        fonts: dirty.has('fonts') ? webFonts.value : undefined,
+      }),
     })
-    const body = (await res.json()) as { applied?: string[]; error?: string }
+    const body = (await res.json()) as { applied?: string[]; installed?: string[]; error?: string }
     if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`)
     await load()
     dirty.clear()
@@ -168,6 +187,7 @@ async function save() {
       kind: 'ok',
       text:
         `Saved ${body.applied?.length ?? 0} tokens to src/foundations/. ` +
+        (body.installed?.length ? `Installed ${body.installed.join(', ')}. ` : '') +
         'Run `npm run check`, then commit (or tell Claude you are done).',
     }
   } catch (error) {
@@ -177,17 +197,86 @@ async function save() {
   }
 }
 
+// ── Typography ──
 const CUSTOM = 'custom'
-const presetOf = (list: { value: string }[], value: string) =>
-  list.some((p) => p.value === value) ? value : CUSTOM
-const withCustom = (list: { label: string; value: string }[]) => [
-  ...list,
-  { label: 'Custom…', value: CUSTOM },
+type FontKey = 'fontHeading' | 'fontSans' | 'fontMono'
+const CATEGORY_LABEL: Record<FontCategory, string> = {
+  sans: 'Sans serif',
+  serif: 'Serif',
+  display: 'Display (headings)',
+  mono: 'Monospace',
+}
+function fontItems(categories: FontCategory[]): SelectItem[] {
+  return [
+    ...categories.flatMap((category) => [
+      { type: 'label' as const, label: CATEGORY_LABEL[category] },
+      ...FONTS.filter((f) => f.category === category).map((f) => ({
+        label: f.package ? f.label : `${f.label} (no download)`,
+        value: f.id,
+      })),
+    ]),
+    { type: 'separator' as const },
+    { label: 'Custom stack…', value: CUSTOM },
+  ]
+}
+const FONT_FIELDS: { key: FontKey; label: string; items: SelectItem[] }[] = [
+  { key: 'fontHeading', label: 'Headings', items: fontItems(['sans', 'serif', 'display']) },
+  { key: 'fontSans', label: 'Body text', items: fontItems(['sans', 'serif', 'display']) },
+  { key: 'fontMono', label: 'Code', items: fontItems(['mono']) },
 ]
-function pickPreset(key: 'fontSans' | 'fontMono', value: string) {
-  if (value !== CUSTOM) choices[key] = value
+const customFonts = reactive(new Set<FontKey>())
+const fontIdOf = (key: FontKey) =>
+  customFonts.has(key) ? CUSTOM : (fontByStack(choices[key])?.id ?? CUSTOM)
+function pickFont(key: FontKey, id: unknown) {
+  if (id === CUSTOM) customFonts.add(key)
+  else {
+    customFonts.delete(key)
+    choices[key] = fontById(String(id))!.stack
+  }
   touch('fonts')
 }
+function applyPairing(p: Pairing) {
+  customFonts.clear()
+  choices.fontHeading = fontById(p.heading)!.stack
+  choices.fontSans = fontById(p.body)!.stack
+  choices.fontMono = fontById(p.mono)!.stack
+  choices.headingWeight = p.headingWeight
+  choices.headingTracking = p.headingTracking
+  touch('fonts')
+}
+const activePairing = computed(() =>
+  PAIRINGS.find(
+    (p) =>
+      fontById(p.heading)!.stack === choices.fontHeading &&
+      fontById(p.body)!.stack === choices.fontSans,
+  ),
+)
+const advice = computed(() => typographyAdvice(choices))
+const webFonts = computed(() =>
+  packagesFor([choices.fontHeading, choices.fontSans, choices.fontMono]),
+)
+// Preview the chosen web fonts: dev only, from the Fontsource files on jsDelivr. Saving
+// installs the same packages in the project, so production never loads fonts from a CDN.
+const fontLinks = new Map<string, HTMLLinkElement>()
+watch(
+  webFonts,
+  (packages) => {
+    for (const pkg of packages) {
+      if (fontLinks.has(pkg)) continue
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = `https://cdn.jsdelivr.net/npm/${pkg}@5/index.css`
+      link.dataset.designSetupFont = ''
+      document.head.appendChild(link)
+      fontLinks.set(pkg, link)
+    }
+  },
+  { immediate: true },
+)
+onUnmounted(() => {
+  for (const link of fontLinks.values()) link.remove()
+  fontLinks.clear()
+})
 
 type ColorKey = 'primary' | 'secondary' | 'accent' | 'success' | 'warning' | 'danger'
 function setColor(key: ColorKey, group: ChoiceGroup, value: string | undefined) {
@@ -339,42 +428,67 @@ const contrastRows = computed(() =>
       </UCard>
 
       <UCard>
-        <template #header><h3 class="setup__legend">Fonts</h3></template>
+        <template #header><h3 class="setup__legend">Typography</h3></template>
         <div class="setup__fields">
-          <UFormField label="Text">
+          <div>
+            <p class="ds-muted">Start from a pairing that works, then adjust:</p>
+            <div class="setup__pairings">
+              <UButton
+                v-for="p in PAIRINGS"
+                :key="p.id"
+                :color="activePairing?.id === p.id ? 'primary' : 'neutral'"
+                :variant="activePairing?.id === p.id ? 'soft' : 'outline'"
+                size="sm"
+                @click="applyPairing(p)"
+              >
+                {{ p.label }}
+              </UButton>
+            </div>
+            <p v-if="activePairing" class="setup__note">
+              <strong>{{ activePairing.use }}.</strong> {{ activePairing.why }}
+            </p>
+          </div>
+
+          <UFormField
+            v-for="field in FONT_FIELDS"
+            :key="field.key"
+            :label="field.label"
+            :help="fontByStack(choices[field.key])?.note"
+          >
             <USelect
-              :model-value="presetOf(FONT_PRESETS, choices.fontSans)"
-              :items="withCustom(FONT_PRESETS)"
+              :model-value="fontIdOf(field.key)"
+              :items="field.items"
               class="w-full"
-              @update:model-value="(v: unknown) => pickPreset('fontSans', String(v))"
+              @update:model-value="(v: unknown) => pickFont(field.key, v)"
             />
-          </UFormField>
-          <UFormField label="Font stack">
             <UInput
-              v-model.lazy="choices.fontSans"
-              name="font-sans"
-              class="w-full setup__mono"
+              v-if="fontIdOf(field.key) === CUSTOM"
+              v-model.lazy="choices[field.key]"
+              :name="`font-${field.key}`"
+              class="w-full setup__mono setup__custom"
               @change="touch('fonts')"
             />
           </UFormField>
-          <UFormField label="Code">
-            <USelect
-              :model-value="presetOf(MONO_PRESETS, choices.fontMono)"
-              :items="withCustom(MONO_PRESETS)"
-              class="w-full"
-              @update:model-value="(v: unknown) => pickPreset('fontMono', String(v))"
-            />
-          </UFormField>
-          <p class="ds-muted">
-            System font stacks need no download. For a web font, load it in index.html and put its
-            name first in the stack.
-          </p>
-        </div>
-      </UCard>
 
-      <UCard>
-        <template #header><h3 class="setup__legend">Type, shape and space</h3></template>
-        <div class="setup__fields">
+          <div class="setup__pair">
+            <UFormField label="Heading weight">
+              <USelect
+                v-model="choices.headingWeight"
+                :items="HEADING_WEIGHTS"
+                class="w-full"
+                @update:model-value="touch('fonts')"
+              />
+            </UFormField>
+            <UFormField label="Heading letter-spacing">
+              <USelect
+                v-model="choices.headingTracking"
+                :items="TRACKINGS"
+                class="w-full"
+                @update:model-value="touch('fonts')"
+              />
+            </UFormField>
+          </div>
+
           <UFormField :label="`Body size: ${choices.baseSize}px`">
             <USlider
               v-model="choices.baseSize"
@@ -385,14 +499,44 @@ const contrastRows = computed(() =>
               @update:model-value="touch('type')"
             />
           </UFormField>
-          <UFormField label="Scale">
-            <USelect
-              v-model="choices.scaleRatio"
-              :items="SCALE_RATIOS"
-              class="w-full"
-              @update:model-value="touch('type')"
-            />
-          </UFormField>
+          <div class="setup__pair">
+            <UFormField label="Scale">
+              <USelect
+                v-model="choices.scaleRatio"
+                :items="SCALE_RATIOS"
+                class="w-full"
+                @update:model-value="touch('type')"
+              />
+            </UFormField>
+            <UFormField label="Line height">
+              <USelect
+                v-model="choices.leading"
+                :items="LEADINGS"
+                class="w-full"
+                @update:model-value="touch('type')"
+              />
+            </UFormField>
+          </div>
+
+          <ul v-if="advice.length" class="setup__advice">
+            <li v-for="a in advice" :key="a.text" :class="`setup__advice--${a.level}`">
+              <span class="setup__advice-tag">{{ a.level === 'warn' ? 'Check' : 'Tip' }}</span>
+              <span>{{ a.text }}</span>
+            </li>
+          </ul>
+          <p class="ds-muted">
+            {{
+              webFonts.length
+                ? `Web fonts: ${webFonts.join(', ')}. Saving installs them as dependencies (self-hosted, no CDN in production).`
+                : 'System fonts only: nothing to download.'
+            }}
+          </p>
+        </div>
+      </UCard>
+
+      <UCard>
+        <template #header><h3 class="setup__legend">Shape and space</h3></template>
+        <div class="setup__fields">
           <UFormField :label="`Corner radius: ${choices.radius}px`">
             <USlider
               v-model="choices.radius"
@@ -448,6 +592,16 @@ const contrastRows = computed(() =>
       <div ref="lightProbe" data-theme="light" hidden />
       <div ref="darkProbe" data-theme="dark" hidden />
 
+      <UCard class="setup__specimen">
+        <template #header>
+          <h3 class="setup__legend">Typography</h3>
+          <p class="ds-muted">
+            {{ familyName(choices.fontHeading) }} / {{ familyName(choices.fontSans) }} /
+            {{ familyName(choices.fontMono) }}
+          </p>
+        </template>
+        <TypeSpecimen :version="version" />
+      </UCard>
       <UCard>
         <template #header><h3 class="setup__legend">Palette</h3></template>
         <PaletteRow
@@ -553,6 +707,49 @@ const contrastRows = computed(() =>
 .setup__hex,
 .setup__mono {
   font-family: var(--font-mono);
+}
+.setup__pairings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.setup__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+.setup__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.setup__custom {
+  margin-top: var(--space-2);
+}
+.setup__advice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.setup__advice li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.setup__advice-tag {
+  flex: none;
+  min-width: 3.5em;
+  font-weight: var(--weight-bold);
+}
+.setup__advice--tip .setup__advice-tag {
+  color: var(--color-primary-text);
+}
+.setup__advice--warn .setup__advice-tag {
+  color: var(--color-warning-text);
 }
 .setup__preview {
   position: sticky;
