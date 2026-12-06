@@ -26,6 +26,8 @@ export function useTheme() {
     effectScope(true).run(() => {
       watchEffect(() => {
         document.documentElement.dataset.theme = theme.value
+        // Libraries such as Tailwind/Nuxt UI key their dark styles on a `.dark` class.
+        document.documentElement.classList.toggle('dark', theme.value === 'dark')
         window.localStorage.setItem(STORAGE_KEY, theme.value)
       })
     })

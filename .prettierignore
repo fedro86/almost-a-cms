@@ -1,6 +1,9 @@
 dist/
 coverage/
 package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
 # Prose is hand-wrapped; agent-docs.test.ts keeps the rule files aligned.
 *.md
 *.mdc

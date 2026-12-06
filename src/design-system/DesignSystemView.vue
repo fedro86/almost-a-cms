@@ -12,6 +12,7 @@ import ComponentsTab from './tabs/ComponentsTab.vue'
 import PatternsTab from './tabs/PatternsTab.vue'
 import LayoutsTab from './tabs/LayoutsTab.vue'
 import ViewsTab from './tabs/ViewsTab.vue'
+import SetupTab from './tabs/SetupTab.vue'
 
 const tabs: { id: string; label: string; component: Component }[] = [
   { id: 'foundations', label: 'Foundations', component: FoundationsTab },
@@ -19,6 +20,7 @@ const tabs: { id: string; label: string; component: Component }[] = [
   { id: 'patterns', label: 'Patterns', component: PatternsTab },
   { id: 'layouts', label: 'Layouts', component: LayoutsTab },
   { id: 'views', label: 'Views', component: ViewsTab },
+  { id: 'setup', label: 'Setup', component: SetupTab },
 ]
 
 const route = useRoute()

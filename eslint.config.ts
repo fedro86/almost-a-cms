@@ -43,6 +43,22 @@ const routerAccess = [
   },
 ]
 
+/**
+ * Utility classes (Tailwind, e.g. with Nuxt UI) must not bypass the tokens: no raw palette colors
+ * (`bg-red-500`, `text-white/80`) and no arbitrary values (`p-[13px]`, `bg-[#fff]`). Semantic
+ * utilities (`text-muted`, `bg-elevated`, `text-primary`) and layout ones (`flex`, `gap-2`) are fine.
+ */
+const PALETTE =
+  'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|' +
+  'indigo|violet|purple|fuchsia|pink|rose|black|white'
+const COLOR_UTILITIES =
+  'bg|text|border(?:-[trblxyse])?|ring(?:-offset)?|outline|fill|stroke|from|via|to|divide|' +
+  'placeholder|decoration|shadow|accent|caret|inset-shadow|inset-ring'
+const restrictedClasses = [
+  `/^(?:[\\w-]+:)*(?:${COLOR_UTILITIES})-(?:${PALETTE})(?:-\\d{2,3})?(?:\\/\\d+)?$/`,
+  '/\\[.+\\]/',
+]
+
 export default withVueTs(
   {
     name: 'app/files-to-lint',
@@ -67,6 +83,11 @@ export default withVueTs(
         })),
       ],
     },
+  },
+  {
+    name: 'app/token-classes',
+    files: ['src/**/*.vue', 'templates/**/*.vue'],
+    rules: { 'vue/no-restricted-class': ['error', ...restrictedClasses] },
   },
   skipFormatting,
 )

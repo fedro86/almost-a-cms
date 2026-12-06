@@ -45,6 +45,7 @@
     "prettier": "^3.10.2",
     "simple-git-hooks": "^2.14.0",
     "stylelint": "^17.16.0",
+    "stylelint-config-recommended": "^18.0.0",
     "stylelint-config-recommended-vue": "^2.0.0",
     "stylelint-declaration-strict-value": "^1.13.0",
     "typescript": "^6.0.3",

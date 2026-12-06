@@ -96,6 +96,16 @@ module.exports = {
       to: { path: '(^|/)node_modules/(vue-router|pinia)/' },
     },
     {
+      name: 'nuxt-ui-only-in-components',
+      severity: 'error',
+      comment:
+        'Nuxt UI (U* components, composables) may be imported only in components/, wrapped in our ' +
+        'Base* components; patterns, layouts and views use those. The one exception is UApp in ' +
+        'src/App.vue (and the plugin in src/main.ts). See CLAUDE.md > Component library.',
+      from: { path: SRC, pathNot: [LAYER.components, '^src/App\\.vue$', '^src/main\\.ts$'] },
+      to: { path: '(^|/)node_modules/@nuxt/ui/|^@nuxt/ui(/|$)' },
+    },
+    {
       name: 'stores-only-from-views',
       severity: 'error',
       comment: 'stores/ may be imported only by views/ (and by other stores).',

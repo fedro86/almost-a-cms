@@ -62,13 +62,14 @@ restate the same rules for other tools.
 
 ## The `/design-system` board
 
-Run `npm run dev` and open <http://localhost:5173/design-system>. It has five tabs:
+Run `npm run dev` and open <http://localhost:5173/design-system>. It has six tabs:
 
 - **Foundations:** color palette, semantic colors, typography scale, spacing, radii, shadows, light/dark themes.
 - **Components:** every base component with its variants and states (default, disabled, error, ...).
 - **Patterns:** composed patterns with mock data, working interactions and an event log.
 - **Layouts:** skeletons with visible slot placeholders in resizable frames, to check responsive behavior.
 - **Views:** links to each view plus a live preview against the stub API.
+- **Setup:** a design editor for the foundations (colors, fonts, type scale, radius, density, shadows) with a live preview in both themes and a WCAG contrast table. Save writes the values into `src/foundations/` through a dev-server-only Vite plugin (`tooling/design-tokens-plugin.ts`).
 
 **The board is not in production builds.** `src/router.ts` registers the route only when
 `import.meta.env.DEV` is true, through a lazy `import()`. Vite replaces that flag with `false` in
@@ -94,6 +95,14 @@ the route table, and the verification steps below check the built `dist/`.
 
 Requires Node 22, 24 or ≥ 26 (see `.nvmrc`); dependency-cruiser does not run on odd releases such as 25.
 
+## Start a new project
+
+1. On GitHub, **Use this template**, then clone the new repository.
+2. In Claude Code, run **`/init-design`**. It asks only for the package manager (npm, pnpm, yarn, bun), the project name and the components (our own, or [Nuxt UI](https://ui.nuxt.com) themed from the same tokens, with the `nuxt-ui` and `context7` MCP servers for agents), sets them up (`scripts/init-project.mjs`), and opens the board's Setup tab, where you choose the look.
+3. Later, adjust with **`/modify-design <what to change>`**, or reopen the Setup tab.
+
+Without Claude Code: `node scripts/init-project.mjs --name my-app --pm pnpm --ui nuxt-ui`, then `pnpm run dev` and open `/design-system?tab=setup`.
+
 ## Harness for agents
 
 The rules in `CLAUDE.md` are enforced at three moments:
@@ -103,8 +112,9 @@ The rules in `CLAUDE.md` are enforced at three moments:
 - **On pull requests** — `.github/workflows/check.yml` runs `check`, `build`, and verifies the board is not in `dist/`.
 
 Guard tests turn the "keep in sync" rules into failures with actionable messages:
-`src/__tests__/board-sync.test.ts` (every token, component, pattern, layout and view is on the board)
-and `src/__tests__/agent-docs.test.ts` (`AGENTS.md` and the Cursor rule match `CLAUDE.md`).
+`src/__tests__/board-sync.test.ts` (every token, component, pattern, layout and view is on the board),
+`src/__tests__/agent-docs.test.ts` (`AGENTS.md` and the Cursor rule match `CLAUDE.md`)
+and `src/__tests__/contrast.test.ts` (text and controls meet WCAG AA in both themes).
 
 ## Why dependency-cruiser for boundaries
 
