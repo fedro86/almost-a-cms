@@ -29,3 +29,6 @@ Thumbs.db
 
 # Local agent settings
 .claude/settings.local.json
+
+# Bombadil traces (npm run test:ui)
+bombadil-output/

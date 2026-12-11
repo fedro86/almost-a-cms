@@ -10,3 +10,4 @@ components.d.ts
 # Prose is hand-wrapped.
 *.md
 *.mdc
+bombadil-output/

@@ -41,6 +41,9 @@ const menu = computed<NavigationMenuItem[]>(() =>
     icon: item.icon,
     to: item.href,
     active: item.active,
+    // Without the router, Nuxt UI only styles the active link: tell assistive tech (and the
+    // Bombadil spec in bombadil/spec.ts) which page is the current one.
+    'aria-current': item.active ? ('page' as const) : undefined,
     onSelect: (event: Event) => onSelect(event, item),
   })),
 )
