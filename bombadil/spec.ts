@@ -42,6 +42,11 @@ const boardOnScreen = extract(
   (state) => state.document.body?.textContent?.includes('Design System Board') ?? false,
 )
 
+/** Something to interact with is on screen: the app has mounted and rendered a route. */
+const interactive = extract(
+  (state) => state.document.querySelector('a[href], button, input, select, textarea') !== null,
+)
+
 const onDashboard = extract((state) => state.window.location.pathname === '/dashboard')
 
 /** Titles in the dashboard's page list (first column of the table). */
@@ -132,10 +137,19 @@ const tryTheBoard = actions(() => (nav.current ? [openBoardUrl()] : []))
 
 /**
  * The one exported generator: mostly the default actions (clicks, inputs, scroll,
- * back/forward/reload), now and then a dashboard search, rarely the board's URL.
+ * back/forward/reload), now and then a dashboard search, rarely the board's URL, and waiting
+ * while the page is still blank.
  */
+/**
+ * Waits while nothing is interactive. The first state can be the blank page before Vue mounts
+ * (slow CI runners): the default actions then offer one Reload and one Wait and nothing else,
+ * and Bombadil stops with "no actions available" instead of exploring.
+ */
+const waitForApp = actions(() => (interactive.current ? [] : ['Wait']))
+
 export const explore = weighted([
   [20, defaultActions],
   [3, dashboardSearch],
   [1, tryTheBoard],
+  [5, waitForApp],
 ])
