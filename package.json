@@ -22,7 +22,8 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test",
     "new": "node scripts/new.mjs",
     "prepare": "simple-git-hooks || echo simple-git-hooks not installed, git hooks skipped",
-    "context7:key": "node scripts/context7-key.mjs"
+    "context7:key": "node scripts/context7-key.mjs",
+    "test:ui": "node scripts/bombadil.mjs"
   },
   "dependencies": {
     "@nuxt/ui": "^4.13.1",
@@ -32,6 +33,7 @@
     "vue-router": "^5.6.1"
   },
   "devDependencies": {
+    "@antithesishq/bombadil": "^0.8.1",
     "@iconify-json/lucide": "^1.2.164",
     "@tsconfig/node22": "^22.0.7",
     "@types/node": "^26.6.11",

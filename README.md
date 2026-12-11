@@ -92,6 +92,7 @@ the route table, and the verification steps below check the built `dist/`.
 | `npm run typecheck` | `vue-tsc --build` (no emit). |
 | `npm run test` | Vitest: router guard, board-sync and agent-docs guards, component tests. |
 | `npm run check` | `format:check` + `lint` + `typecheck` + `test`. Runs on pre-commit and in CI. |
+| `npm run test:ui` | Property-based UI test: builds, serves the build and lets [Bombadil](https://antithesishq.github.io/bombadil/) explore it for 2 minutes against `bombadil/spec.ts`. Flags: `--time-limit=10m`, `--headed`, `--no-build`. macOS (Apple silicon) and Linux, needs Chrome. Also runs in CI (job `ui`). |
 
 Requires Node 22, 24 or ≥ 26 (see `.nvmrc`); dependency-cruiser does not run on odd releases such as 25.
 
@@ -110,7 +111,7 @@ The rules in `AGENTS.md` are enforced at three moments:
 
 - **While editing** — `.claude/settings.json` registers a Claude Code PostToolUse hook (`scripts/agent-check.mjs`). After each edit under `src/` it runs dependency-cruiser, ESLint and Stylelint and sends violations back to the agent.
 - **On commit** — `simple-git-hooks` runs `npm run check` (installed by `npm install` via `prepare`).
-- **On pull requests** — `.github/workflows/check.yml` runs `check`, `build`, and verifies the board is not in `dist/`.
+- **On pull requests** — `.github/workflows/check.yml` runs `check`, `build`, and verifies the board is not in `dist/`. Its `ui` job lets Bombadil explore the built app for 3 minutes (`bombadil/spec.ts`; not blocking yet) and uploads the trace on a violation.
 
 Guard tests turn the "keep in sync" rules into failures with actionable messages:
 `src/__tests__/board-sync.test.ts` (every token, component, pattern, layout and view is on the board),

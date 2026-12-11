@@ -40,6 +40,7 @@ Supporting folders:
 - `src/__tests__/` — repository guard tests (board sync, contrast, agent docs). Test-only.
 - `scripts/` — the `npm run new` scaffolder, the one-time `init-project.mjs` and the Claude Code hook (`agent-check.mjs`).
 - `tooling/` — the dev-server plugin that lets the board's Setup tab save tokens (`design-tokens-plugin.ts`). Never part of a production build.
+- `bombadil/` — the [Bombadil](https://antithesishq.github.io/bombadil/) specification (`spec.ts`) for the property-based UI test of the production build (`npm run test:ui`). Test-only.
 
 ### Purity rules
 
@@ -92,12 +93,14 @@ Every rule above is checked by a tool. Each error message names the rule and the
 | `AGENTS.md` stays the only agent rules file (no `CLAUDE.md`) | `src/__tests__/agent-docs.test.ts` |
 | Board absent from production | `src/router.test.ts` + CI grep of `dist/` |
 | Formatting | Prettier (`npm run format:check`) |
+| The built app survives random exploration: no uncaught errors, console errors or HTTP errors, consistent theme, nav agrees with the URL, search lists only matches, no board | Bombadil (`bombadil/spec.ts`, `npm run test:ui`; CI job `ui`, not blocking yet) |
 
 Where it runs:
 
 - **While an agent edits** — `.claude/settings.json` registers a PostToolUse hook (`scripts/agent-check.mjs`) that runs dependency-cruiser, ESLint and Stylelint after every edit under `src/` and feeds violations back to the agent.
 - **On commit** — `simple-git-hooks` runs `npm run check` as a pre-commit hook (installed by `npm install`; run `npx simple-git-hooks` if your npm blocks install scripts). Never bypass it with `--no-verify`.
-- **On every PR** — `.github/workflows/check.yml` runs `npm run check` and `npm run build`, then checks that the board is not in `dist/`.
+- **On every PR** — `.github/workflows/check.yml` runs `npm run check` and `npm run build`, then checks that the board is not in `dist/`. A second job, `ui`, explores the built app with Bombadil for 3 minutes and uploads the trace on a violation.
+- **Before you hand over a new screen or flow** — run `npm run test:ui` (macOS on Apple silicon or Linux; needs Chrome). It is not in `check`: it takes minutes. When a property is violated, read the printed state and the trace (`npx bombadil browser inspect bombadil-output/trace.bin`) before touching the spec: tolerate a transient state with `eventually(...).within(...)` only when the screenshot shows the app catching up, never to silence a real bug. New screens with their own rules get a property in `bombadil/spec.ts`.
 
 Node: use the version in `.nvmrc` (dependency-cruiser refuses odd/EOL Node releases such as 25).
 
@@ -122,6 +125,7 @@ npm run lint           # ESLint + Stylelint + dependency-cruiser boundaries
 npm run typecheck      # vue-tsc
 npm run test           # Vitest (guards + component tests)
 npm run check          # format:check + lint + typecheck + test (pre-commit and CI)
+npm run test:ui        # build + vite preview + Bombadil, 2 min (flags: --time-limit=10m, --headed, --no-build)
 ```
 
 ## Conventions
