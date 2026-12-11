@@ -41,6 +41,7 @@ jobs:
       - run: npm run build
       - name: Serve the build
         run: |
+          mkdir -p bombadil-output # Bombadil writes the trace there, but does not create folders
           npx vite preview --port 4173 --strictPort &
           for _ in $(seq 1 60); do curl -sf http://localhost:4173 > /dev/null && exit 0; sleep 0.5; done
           echo "::error::vite preview did not start" && exit 1
