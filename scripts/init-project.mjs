@@ -170,6 +170,12 @@ function walk(dir, keep = (entry) => /\.(md|mdc|mjs|ts|vue)$/.test(entry)) {
   })
 }
 
+/**
+ * The CI workflow for `manager`, derived from the real .github/workflows/check.yml (not from a
+ * copy kept here, which silently dropped every job added later, such as Bombadil's `ui`):
+ * the manager's setup step after each checkout, its cache and install, and every npm/npx
+ * command swapped.
+ */
 function workflow(manager) {
   const setup = {
     npm: [],
@@ -183,34 +189,14 @@ function workflow(manager) {
     yarn: version?.startsWith('1.') ? 'yarn install --frozen-lockfile' : 'yarn install --immutable',
     bun: 'bun install --frozen-lockfile',
   }[manager]
-  const cache = manager === 'bun' ? [] : [`          cache: ${manager}`]
-  return [
-    'name: check',
-    '',
-    'on:',
-    '  push:',
-    '    branches: [main]',
-    '  pull_request:',
-    '',
-    'jobs:',
-    '  check:',
-    '    runs-on: ubuntu-latest',
-    '    steps:',
-    '      - uses: actions/checkout@v4',
-    ...setup,
-    '      - uses: actions/setup-node@v4',
-    '        with:',
-    '          node-version-file: .nvmrc',
-    ...cache,
-    `      - run: ${install}`,
-    `      - run: ${manager} run check`,
-    `      - run: ${manager} run build`,
-    '      - name: Board is not in the production bundle',
-    '        run: |',
-    '          if grep -rq "Design System Board" dist/; then',
-    '            echo "::error::The /design-system board leaked into dist/. See AGENTS.md > The board is dev-only."',
-    '            exit 1',
-    '          fi',
-    '',
-  ].join('\n')
+  const lines = []
+  for (const line of current('.github/workflows/check.yml').split('\n')) {
+    if (/^\s+cache: npm$/.test(line)) {
+      if (manager !== 'bun') lines.push(line.replace('npm', manager))
+      continue
+    }
+    lines.push(line.replace(/(- run: )npm ci$/, `$1${install}`))
+    if (/^\s+- uses: actions\/checkout@/.test(line)) lines.push(...setup)
+  }
+  return swap(lines.join('\n'))
 }

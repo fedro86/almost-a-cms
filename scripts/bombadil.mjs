@@ -14,22 +14,31 @@
  *
  * The trace (with screenshots) lands in bombadil-output/trace.bin:
  *   npx bombadil browser inspect bombadil-output/trace.bin
- *   npx bombadil browser test --reproduce bombadil-output/trace.bin http://localhost:4173 bombadil/spec.ts
+ *   npx bombadil browser test --reproduce bombadil-output/trace.bin <origin it printed> bombadil/spec.ts
  *
  * Needs Chrome or Chromium; set CHROME to its path if Bombadil does not find it.
  * Bombadil ships binaries for macOS on Apple silicon and Linux (x64, arm64) only.
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { connect, createServer } from 'node:net'
 import { arch, platform } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const PORT = 4173
-const ORIGIN = `http://localhost:${PORT}`
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+/** Local binaries: the same with npm, pnpm, yarn or bun (no npx, which init-project rewrites). */
+const bin = (name) => join(ROOT, 'node_modules', '.bin', name)
+/** The package manager that runs this script (`<pm> run test:ui`), for the build. */
+const agent = (process.env.npm_config_user_agent ?? '').split('/')[0]
+const PM = ['npm', 'pnpm', 'yarn', 'bun'].includes(agent) ? agent : 'npm'
+
 const SPEC = 'bombadil/spec.ts'
 const OUTPUT = 'bombadil-output/trace.bin'
 const SUPPORTED = ['darwin-arm64', 'linux-x64', 'linux-arm64']
 
-const args = process.argv.slice(2)
+// pnpm forwards the `--` of `pnpm run test:ui -- --flag` to the script: drop it.
+const args = process.argv.slice(2).filter((arg) => arg !== '--')
 const take = (flag) => {
   const i = args.indexOf(flag)
   if (i === -1) return false
@@ -48,11 +57,38 @@ if (!SUPPORTED.includes(`${platform()}-${arch()}`)) {
 }
 
 if (!skipBuild) {
-  const build = spawnSync('npm', ['run', 'build'], { stdio: 'inherit' })
+  const build = spawnSync(PM, ['run', 'build'], { stdio: 'inherit', cwd: ROOT })
   if (build.status !== 0) process.exit(build.status ?? 1)
 }
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
+/** Whether something (another preview, an editor's port forward...) already listens there. */
+const listening = (port, host) =>
+  new Promise((done) => {
+    const socket = connect({ port, host })
+    socket.once('connect', () => (socket.destroy(), done(true)))
+    socket.once('error', () => done(false))
+  })
+
+/** A port the OS says is free, for when the preferred one is taken. */
+const freePort = () =>
+  new Promise((done, fail) => {
+    const probe = createServer().once('error', fail)
+    probe.listen(0, '127.0.0.1', () => {
+      const { port } = probe.address()
+      probe.close(() => done(port))
+    })
+  })
+
+// Prefer vite preview's usual 4173. If it is taken, Bombadil must not end up testing whatever
+// answers there, so take another port (the reproduce command printed below names it).
+const PREFERRED = 4173
+const taken = (await listening(PREFERRED, '127.0.0.1')) || (await listening(PREFERRED, '::1'))
+const PORT = taken ? await freePort() : PREFERRED
+if (taken) console.log(`Port ${PREFERRED} is in use: serving the build on ${PORT} instead.`)
+const ORIGIN = `http://localhost:${PORT}`
+
+const server = spawn(bin('vite'), ['preview', '--port', String(PORT), '--strictPort'], {
+  cwd: ROOT,
   stdio: ['ignore', 'inherit', 'inherit'],
   detached: true,
 })
@@ -86,7 +122,7 @@ async function waitForServer(timeoutMs = 30_000) {
 let code = 1
 try {
   await waitForServer()
-  mkdirSync('bombadil-output', { recursive: true })
+  mkdirSync(join(ROOT, 'bombadil-output'), { recursive: true })
   const hasTimeLimit = args.some((a) => a.startsWith('--time-limit'))
   const bombadilArgs = [
     'browser',
@@ -100,7 +136,7 @@ try {
     ORIGIN,
     SPEC,
   ]
-  const run = spawnSync('npx', ['bombadil', ...bombadilArgs], { stdio: 'inherit' })
+  const run = spawnSync(bin('bombadil'), bombadilArgs, { stdio: 'inherit', cwd: ROOT })
   code = run.status ?? 1
   if (code === 2) {
     console.error(
