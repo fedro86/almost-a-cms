@@ -1,99 +1,44 @@
-<script setup lang="ts">
-/**
- * COMPONENT (layer 2) — the almost-a-cms logo: four tiles, three in the brand colors and the
- * fourth only outlined, still to be placed (the "almost"). Colors come from the semantic tokens,
- * so the mark follows the theme and the Setup tab. Pure: props only.
- * Showcased in src/design-system/tabs/ComponentsTab.vue.
- */
-export type AppLogoSize = 'sm' | 'md' | 'lg'
-
-withDefaults(
-  defineProps<{
-    size?: AppLogoSize
-    /** Show "almost a cms" next to the mark. */
-    wordmark?: boolean
-  }>(),
-  { size: 'md', wordmark: true },
-)
-</script>
-
 <template>
-  <span class="app-logo" :class="`app-logo--${size}`">
-    <svg
-      class="app-logo__mark"
-      viewBox="0 0 32 32"
-      :aria-hidden="wordmark ? 'true' : undefined"
-      :role="wordmark ? undefined : 'img'"
-      :aria-label="wordmark ? undefined : 'almost a cms'"
-    >
-      <rect
-        class="app-logo__tile app-logo__tile--primary"
-        x="2"
-        y="2"
-        width="13"
-        height="13"
-        rx="3"
-      />
-      <rect
-        class="app-logo__tile app-logo__tile--secondary"
-        x="17"
-        y="2"
-        width="13"
-        height="13"
-        rx="3"
-      />
-      <rect
-        class="app-logo__tile app-logo__tile--accent"
-        x="2"
-        y="17"
-        width="13"
-        height="13"
-        rx="3"
-      />
-      <rect class="app-logo__slot" x="18" y="18" width="11" height="11" rx="2.5" />
-    </svg>
-    <span v-if="wordmark" class="app-logo__word">almost a cms</span>
-  </span>
+  <svg
+    width="1020"
+    height="200"
+    viewBox="0 0 1020 200"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M377 200C379.16 200 381 198.209 381 196V103C381 103 386 112 395 127L434 194C435.785 197.74 439.744 200 443 200H470V50H443C441.202 50 439 51.4941 439 54V148L421 116L385 55C383.248 51.8912 379.479 50 376 50H350V200H377Z"
+      fill="currentColor"
+    />
+    <path
+      d="M726 92H739C742.314 92 745 89.3137 745 86V60H773V92H800V116H773V159C773 169.5 778.057 174 787 174H800V200H783C759.948 200 745 185.071 745 160V116H726V92Z"
+      fill="currentColor"
+    />
+    <path
+      d="M591 92V154C591 168.004 585.742 179.809 578 188C570.258 196.191 559.566 200 545 200C530.434 200 518.742 196.191 511 188C503.389 179.809 498 168.004 498 154V92H514C517.412 92 520.769 92.622 523 95C525.231 97.2459 526 98.5652 526 102V154C526 162.059 526.457 167.037 530 171C533.543 174.831 537.914 176 545 176C552.217 176 555.457 174.831 559 171C562.543 167.037 563 162.059 563 154V102C563 98.5652 563.769 96.378 566 94C567.96 91.9107 570.028 91.9599 573 92C573.411 92.0055 574.586 92 575 92H591Z"
+      fill="currentColor"
+    />
+    <path
+      d="M676 144L710 92H684C680.723 92 677.812 93.1758 676 96L660 120L645 97C643.188 94.1758 639.277 92 636 92H611L645 143L608 200H634C637.25 200 640.182 196.787 642 194L660 167L679 195C680.818 197.787 683.75 200 687 200H713L676 144Z"
+      fill="currentColor"
+    />
+    <path
+      d="M958 60.0001H938C933.524 60.0001 929.926 59.9395 927 63C924.074 65.8905 925 67.5792 925 72V141C925 151.372 923.648 156.899 919 162C914.352 166.931 908.468 169 899 169C889.705 169 882.648 166.931 878 162C873.352 156.899 873 151.372 873 141V72.0001C873 67.5793 872.926 65.8906 870 63.0001C867.074 59.9396 863.476 60.0001 859 60.0001H840V141C840 159.023 845.016 173.458 855 184C865.156 194.542 879.893 200 899 200C918.107 200 932.844 194.542 943 184C953.156 173.458 958 159.023 958 141V60.0001Z"
+      fill="var(--ui-primary)"
+    />
+    <path
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M1000 60.0233L1019.999 60V77L1020 128V156.007L1020 181L1020 189.004C1020 192.938 1019.984 194.429 1017 197.001C1014.017 199.725 1009.563 200 1005 200H986.001V181.006L986 130.012V70.0215C986 66.1576 986.016 64.5494 989 62.023C991.819 59.6358 995.437 60.0233 1000 60.0233Z"
+      fill="var(--ui-primary)"
+    />
+    <path
+      d="M176.734 0.722534L150 46.604L123.2658 0.722534H34.393L150 199.422L265.607 0.722534H176.734Z"
+      fill="var(--ui-primary)"
+    />
+    <path
+      d="M176.732 0.722534L149.998 46.604L123.2643 0.722534H80.6342L149.998 119.942L219.363 0.722534H176.732Z"
+      fill="#35495E"
+    />
+  </svg>
 </template>
-
-<style scoped>
-.app-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text);
-  font-family: var(--font-heading);
-  font-weight: var(--weight-heading);
-  letter-spacing: var(--tracking-heading);
-  white-space: nowrap;
-}
-.app-logo__mark {
-  flex: none;
-  width: 1.75em;
-  height: 1.75em;
-}
-.app-logo--sm {
-  font-size: var(--text-sm);
-}
-.app-logo--md {
-  font-size: var(--text-md);
-}
-.app-logo--lg {
-  font-size: var(--text-xl);
-}
-.app-logo__tile--primary {
-  fill: var(--color-primary);
-}
-.app-logo__tile--secondary {
-  fill: var(--color-secondary);
-}
-.app-logo__tile--accent {
-  fill: var(--color-accent);
-}
-.app-logo__slot {
-  fill: none;
-  stroke: var(--color-text-muted);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 2.5;
-}
-</style>

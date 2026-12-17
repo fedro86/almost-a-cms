@@ -1,15 +1,27 @@
+import './assets/css/main.css'
+
 import { createApp } from 'vue'
-import { createPinia } from 'pinia'
+import { createRouter, createWebHistory } from 'vue-router'
+import { routes, handleHotUpdate } from 'vue-router/auto-routes'
+import { createHead } from '@unhead/vue/client'
 import ui from '@nuxt/ui/vue-plugin'
 
-// Foundations (layer 1): imported once, globally. Order matters: fonts → tokens → typography → themes.
-import '@/foundations/fonts.css'
-import '@/foundations/tokens.css'
-import '@/foundations/typography.css'
-import '@/foundations/themes.css'
-import '@/foundations/nuxt-ui.css'
-
 import App from './App.vue'
-import { createAppRouter } from './router'
 
-createApp(App).use(createPinia()).use(createAppRouter()).use(ui).mount('#app')
+const app = createApp(App)
+
+const head = createHead()
+const router = createRouter({
+  routes,
+  history: createWebHistory()
+})
+
+app.use(head)
+app.use(router)
+app.use(ui)
+
+app.mount('#app')
+
+if (import.meta.hot) {
+  handleHotUpdate(router)
+}
